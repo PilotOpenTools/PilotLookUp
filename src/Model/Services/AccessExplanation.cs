@@ -20,8 +20,7 @@ namespace PilotLookUp.Model.Services
                 if (person.IsAdmin)
                     return result + "\n\nОснование — администратор базы Pilot.";
 
-                var current = repository.GetCachedObject(id);
-                if (current?.State != DataState.Loaded) current = selected;
+                var current = selected;
                 var state = current.ObjectStateInfo?.State;
                 if (state == ObjectState.InRecycleBin || state == ObjectState.DeletedPermanently)
                     return result + "\n\nДоступ определён правилами Pilot для удалённого объекта.";
@@ -48,7 +47,12 @@ namespace PilotLookUp.Model.Services
                         if (inherited && (!access.IsInheritable ||
                             (blockedBySecret && access.Inheritance != AccessInheritance.InheritWholeSubtree)))
                             continue;
-                        records.Add((record, cursor.Id, cursor.DisplayName, inherited));
+                        // Некоторые реализации возвращают уже унаследованные записи в Access2.
+                        // Источник у них хранится в InheritanceSource.
+                        var sourceId = record.Access.IsInherited && record.InheritanceSource != Guid.Empty
+                            ? record.InheritanceSource : cursor.Id;
+                        var sourceName = sourceId == cursor.Id ? cursor.DisplayName : null;
+                        records.Add((record, sourceId, sourceName, sourceId != id));
                     }
 
                     blockedBySecret |= cursor.IsSecret;
@@ -62,9 +66,7 @@ namespace PilotLookUp.Model.Services
                     IDataObject parent;
                     try
                     {
-                        parent = repository.GetCachedObject(parentId);
-                        if (parent?.State != DataState.Loaded)
-                            parent = await repository.GetObjectWithTimeout(parentId);
+                        parent = await repository.GetObjectWithTimeout(parentId);
                     }
                     catch (Exception)
                     {
@@ -81,6 +83,14 @@ namespace PilotLookUp.Model.Services
                 if (records.Count == 0)
                     return result + "\n\nВ доступных записях объекта нет действующих назначений для пользователя."
                         + (missing == null ? "" : "\n" + missing);
+
+                records = records.GroupBy(entry => new
+                {
+                    entry.ObjectId, entry.Record.OrgUnitId, entry.Record.Access.Type,
+                    entry.Record.Access.AccessLevel, entry.Record.Access.ValidThrough,
+                    entry.Record.Access.Inheritance,
+                    Types = string.Join(",", (entry.Record.Access.TypeIds ?? Array.Empty<int>()).OrderBy(x => x))
+                }).Select(group => group.OrderByDescending(entry => entry.ObjectName != null).First()).ToList();
 
                 var recipients = records.Select(r => r.Record.OrgUnitId).Distinct()
                     .ToDictionary(unitId => unitId, unitId => UnitName(repository, unitId));
