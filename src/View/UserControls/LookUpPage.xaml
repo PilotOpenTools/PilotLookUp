@@ -84,12 +84,7 @@
                           HorizontalAlignment="Center"
                           VerticalAlignment="Stretch" />
 
-            <DockPanel Grid.Column="2">
-                <Button DockPanel.Dock="Top" Content="Права пользователя на объект"
-                        HorizontalAlignment="Right" Margin="4,0,4,4" Padding="10,4"
-                        ToolTip="Открыть настройки совместного доступа для выбранного объекта"
-                        Command="{Binding ShowUserAccessCommand}" />
-            <DataGrid ItemsSource="{Binding Info}"
+            <DataGrid Grid.Column="2" ItemsSource="{Binding Info}"
                       IsReadOnly="True"
                       SelectedItem="{Binding DataGridSelected}">
 
@@ -139,7 +134,6 @@
                 </DataGrid.Columns>
 
             </DataGrid>
-            </DockPanel>
 
         </Grid>
     </Grid>
