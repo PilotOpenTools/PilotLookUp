@@ -37,8 +37,6 @@
     </controls:DialogWindow.Resources>
 
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding ServerName}" Margin="48,0,10,6"
-                   HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="45" />

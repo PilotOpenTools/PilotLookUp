@@ -31,29 +31,69 @@ namespace PilotLookUp.Model.Services
                 var units = new HashSet<int>(person.AllOrgUnits());
                 var now = DateTime.UtcNow;
                 var typeId = current.Type.Id;
-                var records = current.Access2.Where(r => units.Contains(r.OrgUnitId)
-                    && r.Access.ValidThrough >= now
-                    && (r.Access.TypeIds == null || r.Access.TypeIds.Length == 0 || r.Access.TypeIds.Contains(typeId)))
-                    .OrderBy(r => r.Access.IsInherited).ThenBy(r => r.OrgUnitId).ToArray();
-                if (records.Length == 0)
-                    return result + "\n\nВ доступных записях объекта нет действующих назначений для пользователя.";
-
-                var sources = records.Where(r => r.Access.IsInherited && r.InheritanceSource != Guid.Empty)
-                    .Select(r => r.InheritanceSource).Distinct();
-                var names = (await Task.WhenAll(sources.Select(async source =>
-                    (Id: source, Name: await SourceNameAsync(repository, source))))).ToDictionary(x => x.Id, x => x.Name);
-
-                var recipients = records.Select(r => r.OrgUnitId).Distinct()
-                    .ToDictionary(unitId => unitId, unitId => UnitName(repository, unitId));
-                var rows = records.Select(r =>
+                var records = new List<(IAccessRecord Record, Guid ObjectId, string ObjectName, bool Inherited)>();
+                var visited = new HashSet<Guid>();
+                var cursor = current;
+                var blockedBySecret = false;
+                string missing = null;
+                while (cursor != null && visited.Add(cursor.Id))
                 {
-                    var location = "На этом объекте";
-                    if (r.Access.IsInherited)
-                        location = r.InheritanceSource == Guid.Empty ? "Унаследовано (источник не указан)"
-                            : "Унаследовано от " + names[r.InheritanceSource];
+                    bool inherited = cursor.Id != id;
+                    foreach (var record in cursor.Access2 ?? Enumerable.Empty<IAccessRecord>())
+                    {
+                        var access = record.Access;
+                        if (!units.Contains(record.OrgUnitId) || access.ValidThrough < now ||
+                            (access.TypeIds != null && access.TypeIds.Length > 0 && !access.TypeIds.Contains(typeId)))
+                            continue;
+                        if (inherited && (!access.IsInheritable ||
+                            (blockedBySecret && access.Inheritance != AccessInheritance.InheritWholeSubtree)))
+                            continue;
+                        records.Add((record, cursor.Id, cursor.DisplayName, inherited));
+                    }
+
+                    blockedBySecret |= cursor.IsSecret;
+                    var parentId = cursor.ParentId;
+                    if (parentId == Guid.Empty || parentId == cursor.Id) break;
+                    if (visited.Contains(parentId))
+                    {
+                        missing = "Обнаружен цикл в цепочке родителей.";
+                        break;
+                    }
+                    IDataObject parent;
+                    try
+                    {
+                        parent = repository.GetCachedObject(parentId);
+                        if (parent?.State != DataState.Loaded)
+                            parent = await repository.GetObjectWithTimeout(parentId);
+                    }
+                    catch (Exception)
+                    {
+                        parent = null;
+                    }
+                    if (parent == null || parent.State != DataState.Loaded)
+                    {
+                        missing = $"Не удалось загрузить родительский объект {parentId}. Список оснований может быть неполным.";
+                        break;
+                    }
+                    cursor = parent;
+                }
+
+                if (records.Count == 0)
+                    return result + "\n\nВ доступных записях объекта нет действующих назначений для пользователя."
+                        + (missing == null ? "" : "\n" + missing);
+
+                var recipients = records.Select(r => r.Record.OrgUnitId).Distinct()
+                    .ToDictionary(unitId => unitId, unitId => UnitName(repository, unitId));
+                var rows = records.Select(entry =>
+                {
+                    var r = entry.Record;
+                    var location = entry.Inherited
+                        ? $"Унаследовано от «{entry.ObjectName ?? "имя недоступно"}» ({entry.ObjectId})"
+                        : "На этом объекте";
                     var kind = r.Access.Type == AccessType.Deny ? "Запрет" : "Разрешение";
                     return $"{location}\n{recipients[r.OrgUnitId]} · {kind}: {FormatAccess(r.Access.AccessLevel, ", ")}";
                 });
+                if (missing != null) result += "\n\n" + missing;
                 return result + "\n\nНазначения прав\n\n" + string.Join("\n\n", rows);
             }
             catch (Exception ex)
@@ -73,23 +113,6 @@ namespace PilotLookUp.Model.Services
                 _ => "Подразделение"
             };
             return $"{kind} «{unit.Title}» (#{id})";
-        }
-
-        private static async Task<string> SourceNameAsync(IObjectsRepository repository, Guid id)
-        {
-            try
-            {
-                var source = repository.GetCachedObject(id);
-                if (source?.State != DataState.Loaded)
-                    source = await repository.GetObjectWithTimeout(id);
-                if (!string.IsNullOrWhiteSpace(source?.DisplayName))
-                    return $"«{source.DisplayName}» ({id})";
-            }
-            catch (Exception)
-            {
-                // Имя недоступного предка необязательно: GUID источника указан в самой записи.
-            }
-            return id.ToString();
         }
 
         private static string FormatAccess(AccessLevel access, string separator)

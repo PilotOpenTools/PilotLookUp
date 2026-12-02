@@ -20,7 +20,32 @@
                 <TextBox x:Name="Query" DockPanel.Dock="Top" Padding="5" Margin="0,0,0,5"
                          TextChanged="FilterChanged" AutomationProperties.Name="Поиск по ФИО или логину" />
                 <ListBox x:Name="People" DisplayMemberPath="Label" SelectionChanged="PersonChanged"
-                         AutomationProperties.Name="Пользователи оргструктуры" />
+                         AutomationProperties.Name="Пользователи оргструктуры">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="5,4" />
+                            <Setter Property="Foreground" Value="#17121D" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="ItemBorder" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#EEE5F3" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#6D4380" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
             </DockPanel>
             <DockPanel Grid.Column="1" Margin="10,0,0,0">
                 <TextBlock DockPanel.Dock="Top" Text="Действующие права" FontWeight="SemiBold" Margin="0,5,0,8" />
