@@ -1,4 +1,7 @@
-﻿using PilotLookUp.Contracts;
+using Ascon.Pilot.SDK;
+using PilotLookUp.Contracts;
+using System.Linq;
+using System.Windows;
 using PilotLookUp.Enums;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Objects;
@@ -10,9 +13,12 @@ namespace PilotLookUp.Model.Factories
     {
         private readonly IViewModelFactory _viewModelFactory;
 
-        public ViewFactory( IViewModelFactory viewModelFactory)
+        private readonly IObjectsRepository _repository;
+
+        public ViewFactory(IViewModelFactory viewModelFactory, IObjectsRepository repository)
         {
             _viewModelFactory = viewModelFactory;
+            _repository = repository;
         }
 
         public void LookSelection(ObjectSet selected)
@@ -20,6 +26,17 @@ namespace PilotLookUp.Model.Factories
             if (!selected.IsLookable) return;
             var startInfo = new StartViewInfo { PageName = PagesName.LookUpPage, SelectedObject = selected };
             Show(startInfo);
+        }
+
+        public void ShowUserAccess(Ascon.Pilot.SDK.IDataObject selected)
+        {
+            var id = selected.Id;
+            var window = new UserAccessWindow(selected.DisplayName, id,
+                () => _repository.GetPeople().Where(p => !p.IsDeleted)
+                    .Select(p => new AccessPerson(p.Id, p.DisplayName, p.Login)).ToArray(),
+                personId => _repository.GetCurrentAccess(id, personId));
+            window.Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            window.ShowDialog();
         }
 
         public void LookDB() 

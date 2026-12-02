@@ -24,17 +24,14 @@ namespace PilotLookUp.ViewModel
         private IRepoService _repoService;
         private IViewFactory _viewFactory;
         private IFileService _fileService;
-        private readonly IPilotDialogService _dialogService;
 
         public LookUpVM(IRepoService lookUpModel, 
             IViewFactory viewFactory,
-            IFileService fileService,
-            IPilotDialogService dialogService)
+            IFileService fileService)
         {
             _repoService = lookUpModel;
             _viewFactory = viewFactory;
             _fileService = fileService;
-            _dialogService = dialogService;
             DataObjectSelected = SelectionDataObjects?.FirstOrDefault();
         }
 
@@ -237,7 +234,7 @@ namespace PilotLookUp.ViewModel
             {
                 if (DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject selected)
                 {
-                    try { _dialogService.ShowSharingSettingsDialog(new[] { selected.Id }, _dialogService.NewOptions()); }
+                    try { _viewFactory.ShowUserAccess(selected); }
                     catch (Exception ex) { MessageBox.Show(ex.Message, "Права на объект"); }
                 }
             },

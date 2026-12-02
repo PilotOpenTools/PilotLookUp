@@ -55,7 +55,7 @@ namespace PilotLookUp
 
         private readonly IMenuCommandHandler _menuHandler;
         private readonly ISelectedService _selectedService;
-        private readonly IPilotDialogService _pilotDialogService;
+        private readonly IViewFactory _viewFactory;
         private readonly IClientInfo _clientInfo;
 
         [ImportingConstructor]
@@ -70,7 +70,6 @@ namespace PilotLookUp
             [Import(AllowDefault = true)] IClientInfo clientInfo)
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
-            _pilotDialogService = pilotDialogService;
             _clientInfo = clientInfo;
 
             // BIM-сервисы есть только в Pilot-BIM; в Pilot-ICE вернется пусто -
@@ -89,6 +88,7 @@ namespace PilotLookUp
                     clientInfo);
 
             _menuHandler = container.GetInstance<IMenuCommandHandler>();
+            _viewFactory = container.GetInstance<IViewFactory>();
             _selectedService = container.GetInstance<ISelectedService>();
 
             serviceProvider.Register<IMenu<ModelContext>>(
@@ -143,7 +143,7 @@ namespace PilotLookUp
             {
                 var objects = context.SelectedObjects?.ToList();
                 if (objects?.Count == 1)
-                    _pilotDialogService.ShowSharingSettingsDialog(objects.Select(o => o.Id), _pilotDialogService.NewOptions());
+                    _viewFactory.ShowUserAccess(objects[0]);
                 return;
             }
             _menuHandler.ItemClick(name);
