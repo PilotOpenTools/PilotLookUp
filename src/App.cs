@@ -85,7 +85,8 @@ namespace PilotLookUp
                     fileProvider,
                     searchService,
                     modelManager,
-                    modelStorageProvider);
+                    modelStorageProvider,
+                    clientInfo);
 
             _menuHandler = container.GetInstance<IMenuCommandHandler>();
             _selectedService = container.GetInstance<ISelectedService>();
@@ -114,7 +115,7 @@ namespace PilotLookUp
         }
 
         // ===== Меню =====
-        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder, GetDatabaseName());
+        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder, GetServerName());
         public void Build(IMenuBuilder builder, ObjectsViewContext context)
         {
             BuildContextMenu(builder, context);
@@ -122,13 +123,10 @@ namespace PilotLookUp
                 builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект");
         }
 
-        private string GetDatabaseName()
+        private string GetServerName()
         {
             var uri = _clientInfo?.ConnectionString;
-            if (uri == null || !uri.IsAbsoluteUri) return null;
-            var path = uri.AbsolutePath.Trim('/');
-            return string.IsNullOrWhiteSpace(path) || path.Contains("/")
-                ? null : Uri.UnescapeDataString(path);
+            return uri != null && uri.IsAbsoluteUri ? uri.Host : null;
         }
         public void Build(IMenuBuilder builder, StorageContext context) => BuildContextMenu(builder, context);
         public void Build(IMenuBuilder builder, TasksViewContext2 context) => BuildContextMenu(builder, context);

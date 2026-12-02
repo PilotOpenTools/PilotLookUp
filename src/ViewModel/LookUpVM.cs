@@ -1,4 +1,4 @@
-﻿using PilotLookUp.Commands;
+using PilotLookUp.Commands;
 using PilotLookUp.Enums;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Objects;
@@ -24,14 +24,17 @@ namespace PilotLookUp.ViewModel
         private IRepoService _repoService;
         private IViewFactory _viewFactory;
         private IFileService _fileService;
+        private readonly IPilotDialogService _dialogService;
 
         public LookUpVM(IRepoService lookUpModel, 
             IViewFactory viewFactory,
-            IFileService fileService)
+            IFileService fileService,
+            IPilotDialogService dialogService)
         {
             _repoService = lookUpModel;
             _viewFactory = viewFactory;
             _fileService = fileService;
+            _dialogService = dialogService;
             DataObjectSelected = SelectionDataObjects?.FirstOrDefault();
         }
 
@@ -117,6 +120,7 @@ namespace PilotLookUp.ViewModel
                     else
                         Info = null;
                     OnPropertyChanged();
+                    CommandManager.InvalidateRequerySuggested();
                 }
             }
         }
@@ -226,6 +230,18 @@ namespace PilotLookUp.ViewModel
                 MessageBox.Show(e.Message);
             }
         }
+
+        private ICommand _showUserAccessCommand;
+        public ICommand ShowUserAccessCommand => _showUserAccessCommand ??= new RelayCommand<object>(
+            _ =>
+            {
+                if (DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject selected)
+                {
+                    try { _dialogService.ShowSharingSettingsDialog(new[] { selected.Id }, _dialogService.NewOptions()); }
+                    catch (Exception ex) { MessageBox.Show(ex.Message, "Права на объект"); }
+                }
+            },
+            _ => DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject);
 
         private ICommand _copyCommand;
         public ICommand CopyCommand => _copyCommand ??= new RelayCommand<string>(CopyToClipboard);
