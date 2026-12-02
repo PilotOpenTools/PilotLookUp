@@ -1,5 +1,6 @@
 using Ascon.Pilot.SDK;
 using PilotLookUp.Contracts;
+using PilotLookUp.Model.Services;
 using System.Linq;
 using System.Windows;
 using PilotLookUp.Enums;
@@ -34,7 +35,7 @@ namespace PilotLookUp.Model.Factories
             var window = new UserAccessWindow(selected.DisplayName, id,
                 () => _repository.GetPeople().Where(p => !p.IsDeleted)
                     .Select(p => new AccessPerson(p.Id, p.DisplayName, p.Login)).ToArray(),
-                personId => _repository.GetCurrentAccess(id, personId));
+                personId => AccessExplanation.DescribeAsync(_repository, selected, personId));
             window.Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
             window.ShowDialog();
         }

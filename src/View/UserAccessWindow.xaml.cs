@@ -1,4 +1,3 @@
-using Ascon.Pilot.SDK;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,13 +21,13 @@ namespace PilotLookUp.View
     public partial class UserAccessWindow : Window
     {
         private readonly Func<AccessPerson[]> _loadPeople;
-        private readonly Func<int, AccessLevel> _getAccess;
+        private readonly Func<int, Task<string>> _getAccess;
         private AccessPerson[] _people;
         private int _selectionVersion;
         private bool _closed;
 
         internal UserAccessWindow(string name, Guid id, Func<AccessPerson[]> loadPeople,
-            Func<int, AccessLevel> getAccess)
+            Func<int, Task<string>> getAccess)
         {
             InitializeComponent();
             ObjectName.Text = string.IsNullOrWhiteSpace(name) ? id.ToString() : name;
@@ -85,8 +84,7 @@ namespace PilotLookUp.View
             string description;
             try
             {
-                var access = await Task.Run(() => _getAccess(person.Id));
-                description = FormatAccess(access);
+                description = await Task.Run(() => _getAccess(person.Id));
             }
             catch (Exception ex)
             {
@@ -99,18 +97,5 @@ namespace PilotLookUp.View
             });
         }
 
-        private static string FormatAccess(AccessLevel access)
-        {
-            if (access == AccessLevel.None) return "Нет прав на объект.";
-            var actions = new (AccessLevel Flag, string Title)[]
-            {
-                (AccessLevel.View, "Просмотр"), (AccessLevel.Create, "Создание"),
-                (AccessLevel.EditAttributes, "Изменение атрибутов"), (AccessLevel.EditFiles, "Изменение файлов"),
-                (AccessLevel.Delete, "Удаление"), (AccessLevel.Agreement, "Согласование"),
-                (AccessLevel.Freeze, "Замораживание"), (AccessLevel.Share, "Делегирование прав")
-            };
-            var labels = actions.Where(a => access.HasFlag(a.Flag)).Select(a => a.Title);
-            return string.Join(Environment.NewLine, labels);
-        }
     }
 }
