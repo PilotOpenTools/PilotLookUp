@@ -21,9 +21,10 @@ namespace PilotLookUp.Model.Services
             _clientEventService = clientEventService;
         }
 
-        public void BuildMainMenu(IMenuBuilder builder)
+        public void BuildMainMenu(IMenuBuilder builder, string databaseName)
         {
-            var item = builder.AddItem("PilotLookUp", 1).WithHeader("PilotLookUp");
+            var header = string.IsNullOrWhiteSpace(databaseName) ? "PilotLookUp" : $"PilotLookUp · {databaseName}";
+            var item = builder.AddItem("PilotLookUp", 1).WithHeader(header);
             item.WithSubmenu().AddItem("LookSelected", 0).WithHeader("LookSelected");
             item.WithSubmenu().AddItem("LookDB", 1).WithHeader("LookDB");
             item.WithSubmenu().AddItem("Search", 2).WithHeader("Search");

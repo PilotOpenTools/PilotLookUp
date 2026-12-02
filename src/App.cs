@@ -55,6 +55,8 @@ namespace PilotLookUp
 
         private readonly IMenuCommandHandler _menuHandler;
         private readonly ISelectedService _selectedService;
+        private readonly IPilotDialogService _pilotDialogService;
+        private readonly IClientInfo _clientInfo;
 
         [ImportingConstructor]
         public App(IObjectsRepository objectsRepository,
@@ -64,9 +66,12 @@ namespace PilotLookUp
             IFileProvider fileProvider,
             // Поисковый сервис клиент экспортирует через MEF (не через IPilotServiceProvider);
             // AllowDefault: без него плагин загрузится, расширенный поиск скроется
-            [Import(AllowDefault = true)] ISearchService searchService)
+            [Import(AllowDefault = true)] ISearchService searchService,
+            [Import(AllowDefault = true)] IClientInfo clientInfo)
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
+            _pilotDialogService = pilotDialogService;
+            _clientInfo = clientInfo;
 
             // BIM-сервисы есть только в Pilot-BIM; в Pilot-ICE вернется пусто -
             // BIM-функции мягко отключаются (IBimModelService.IsAvailable == false)
@@ -109,8 +114,22 @@ namespace PilotLookUp
         }
 
         // ===== Меню =====
-        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder);
-        public void Build(IMenuBuilder builder, ObjectsViewContext context) => BuildContextMenu(builder, context);
+        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder, GetDatabaseName());
+        public void Build(IMenuBuilder builder, ObjectsViewContext context)
+        {
+            BuildContextMenu(builder, context);
+            if (context.SelectedObjects?.Count() == 1)
+                builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект");
+        }
+
+        private string GetDatabaseName()
+        {
+            var uri = _clientInfo?.ConnectionString;
+            if (uri == null || !uri.IsAbsoluteUri) return null;
+            var path = uri.AbsolutePath.Trim('/');
+            return string.IsNullOrWhiteSpace(path) || path.Contains("/")
+                ? null : Uri.UnescapeDataString(path);
+        }
         public void Build(IMenuBuilder builder, StorageContext context) => BuildContextMenu(builder, context);
         public void Build(IMenuBuilder builder, TasksViewContext2 context) => BuildContextMenu(builder, context);
         public void Build(IMenuBuilder builder, DocumentFilesContext context) => BuildContextMenu(builder, context);
@@ -120,7 +139,17 @@ namespace PilotLookUp
         public void Build(IMenuBuilder builder, SignatureRequestsContext context) => BuildContextMenu(builder, context);
 
         public void OnMenuItemClick(string name, MainViewContext context) => _menuHandler.ItemClick(name);
-        public void OnMenuItemClick(string name, ObjectsViewContext context) => _menuHandler.ItemClick(name);
+        public void OnMenuItemClick(string name, ObjectsViewContext context)
+        {
+            if (name == "PilotUserAccess")
+            {
+                var objects = context.SelectedObjects?.ToList();
+                if (objects?.Count == 1)
+                    _pilotDialogService.ShowSharingSettingsDialog(objects.Select(o => o.Id), _pilotDialogService.NewOptions());
+                return;
+            }
+            _menuHandler.ItemClick(name);
+        }
         public void OnMenuItemClick(string name, StorageContext context) => _menuHandler.ItemClick(name);
         public void OnMenuItemClick(string name, TasksViewContext2 context) => _menuHandler.ItemClick(name);
         public void OnMenuItemClick(string name, DocumentFilesContext context) => _menuHandler.ItemClick(name);
