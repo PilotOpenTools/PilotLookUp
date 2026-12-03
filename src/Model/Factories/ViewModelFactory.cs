@@ -18,6 +18,7 @@ namespace PilotLookUp.Model.Factories
         private readonly IObjectsRepository _objectsRepository;
         private readonly IClientEventService _clientEventService;
         private readonly IAdvancedSearchService _advancedSearchService;
+        private readonly ServerIdentity _serverIdentity;
 
         // Lazy разрывает циклы: ViewFactory/TreeItemService/PageServiceFactory
         // сами зависят от IViewModelFactory
@@ -34,6 +35,7 @@ namespace PilotLookUp.Model.Factories
             IObjectsRepository objectsRepository,
             IClientEventService clientEventService,
             IAdvancedSearchService advancedSearchService,
+            ServerIdentity serverIdentity,
             Lazy<IViewFactory> viewFactory,
             Lazy<ITreeItemService> treeItemService,
             Lazy<IPageServiceFactory> pageServiceFactory)
@@ -46,6 +48,7 @@ namespace PilotLookUp.Model.Factories
             _objectsRepository = objectsRepository;
             _clientEventService = clientEventService;
             _advancedSearchService = advancedSearchService;
+            _serverIdentity = serverIdentity;
             _viewFactory = viewFactory;
             _treeItemService = treeItemService;
             _pageServiceFactory = pageServiceFactory;
@@ -54,7 +57,7 @@ namespace PilotLookUp.Model.Factories
         public MainVM CreateMainVM(StartViewInfo startInfo)
         {
             var pageService = _pageServiceFactory.Value.CreatePageService(startInfo);
-            return new MainVM(pageService);
+            return new MainVM(pageService, _serverIdentity);
         }
 
         public LookUpVM CreateLookUpVM()

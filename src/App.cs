@@ -55,6 +55,8 @@ namespace PilotLookUp
 
         private readonly IMenuCommandHandler _menuHandler;
         private readonly ISelectedService _selectedService;
+        private readonly IViewFactory _viewFactory;
+        private readonly IClientInfo _clientInfo;
 
         [ImportingConstructor]
         public App(IObjectsRepository objectsRepository,
@@ -64,9 +66,11 @@ namespace PilotLookUp
             IFileProvider fileProvider,
             // Поисковый сервис клиент экспортирует через MEF (не через IPilotServiceProvider);
             // AllowDefault: без него плагин загрузится, расширенный поиск скроется
-            [Import(AllowDefault = true)] ISearchService searchService)
+            [Import(AllowDefault = true)] ISearchService searchService,
+            [Import(AllowDefault = true)] IClientInfo clientInfo)
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
+            _clientInfo = clientInfo;
 
             // BIM-сервисы есть только в Pilot-BIM; в Pilot-ICE вернется пусто -
             // BIM-функции мягко отключаются (IBimModelService.IsAvailable == false)
@@ -80,9 +84,11 @@ namespace PilotLookUp
                     fileProvider,
                     searchService,
                     modelManager,
-                    modelStorageProvider);
+                    modelStorageProvider,
+                    clientInfo);
 
             _menuHandler = container.GetInstance<IMenuCommandHandler>();
+            _viewFactory = container.GetInstance<IViewFactory>();
             _selectedService = container.GetInstance<ISelectedService>();
 
             serviceProvider.Register<IMenu<ModelContext>>(
@@ -109,8 +115,19 @@ namespace PilotLookUp
         }
 
         // ===== Меню =====
-        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder);
-        public void Build(IMenuBuilder builder, ObjectsViewContext context) => BuildContextMenu(builder, context);
+        public void Build(IMenuBuilder builder, MainViewContext context) => _menuHandler.BuildMainMenu(builder, GetServerName());
+        public void Build(IMenuBuilder builder, ObjectsViewContext context)
+        {
+            BuildContextMenu(builder, context);
+            if (context.SelectedObjects?.Count() == 1)
+                builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект");
+        }
+
+        private string GetServerName()
+        {
+            var uri = _clientInfo?.ConnectionString;
+            return uri != null && uri.IsAbsoluteUri ? uri.Host : null;
+        }
         public void Build(IMenuBuilder builder, StorageContext context) => BuildContextMenu(builder, context);
         public void Build(IMenuBuilder builder, TasksViewContext2 context) => BuildContextMenu(builder, context);
         public void Build(IMenuBuilder builder, DocumentFilesContext context) => BuildContextMenu(builder, context);
@@ -120,7 +137,17 @@ namespace PilotLookUp
         public void Build(IMenuBuilder builder, SignatureRequestsContext context) => BuildContextMenu(builder, context);
 
         public void OnMenuItemClick(string name, MainViewContext context) => _menuHandler.ItemClick(name);
-        public void OnMenuItemClick(string name, ObjectsViewContext context) => _menuHandler.ItemClick(name);
+        public void OnMenuItemClick(string name, ObjectsViewContext context)
+        {
+            if (name == "PilotUserAccess")
+            {
+                var objects = context.SelectedObjects?.ToList();
+                if (objects?.Count == 1)
+                    _viewFactory.ShowUserAccess(objects[0]);
+                return;
+            }
+            _menuHandler.ItemClick(name);
+        }
         public void OnMenuItemClick(string name, StorageContext context) => _menuHandler.ItemClick(name);
         public void OnMenuItemClick(string name, TasksViewContext2 context) => _menuHandler.ItemClick(name);
         public void OnMenuItemClick(string name, DocumentFilesContext context) => _menuHandler.ItemClick(name);

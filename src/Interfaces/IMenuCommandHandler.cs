@@ -6,7 +6,7 @@ namespace PilotLookUp.Interfaces
     // App только делегирует сюда вызовы из MEF-интерфейсов
     public interface IMenuCommandHandler
     {
-        void BuildMainMenu(IMenuBuilder builder);
+        void BuildMainMenu(IMenuBuilder builder, string serverName);
         void BuildLookSelectedItem(IMenuBuilder builder);
         void ItemClick(string name);
     }

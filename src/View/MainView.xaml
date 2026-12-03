@@ -1,4 +1,4 @@
-﻿<controls:DialogWindow xmlns:controls="clr-namespace:Ascon.Pilot.Theme.Controls;assembly=Ascon.Pilot.Theme"
+<controls:DialogWindow xmlns:controls="clr-namespace:Ascon.Pilot.Theme.Controls;assembly=Ascon.Pilot.Theme"
                        x:Class="PilotLookUp.View.MainView"
                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -21,9 +21,22 @@
                 <ResourceDictionary Source="..\Resources\StyleDictionary.xaml" />
                 <ResourceDictionary Source="..\Resources\VMMap.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <DrawingImage x:Key="UserAccessIcon">
+                <DrawingImage.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="Transparent" Geometry="M 8,2 A 3,3 0 1 1 7.99,2 M 2,17 C 2,12 4.5,10 8,10 C 9.5,10 10.5,10.4 11.4,11.1">
+                            <GeometryDrawing.Pen><Pen Brush="Black" Thickness="1.3" /></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                        <GeometryDrawing Brush="Transparent" Geometry="M 15,10 L 19,11.5 L 19,14.2 C 19,17 17.4,19 15,20 C 12.6,19 11,17 11,14.2 L 11,11.5 Z M 13,15 L 14.5,16.5 L 17.5,13.3">
+                            <GeometryDrawing.Pen><Pen Brush="Black" Thickness="1.3" /></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingImage.Drawing>
+            </DrawingImage>
         </ResourceDictionary>
     </controls:DialogWindow.Resources>
 
+    <DockPanel>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="45" />
@@ -38,7 +51,7 @@
             </Grid.RowDefinitions>
 
             <UniformGrid Grid.Row="0"
-                         Rows="6"
+                         Rows="7"
                          VerticalAlignment="Top"
                          HorizontalAlignment="Left" Margin="0,-5,0,0">
                 <Button ToolTip="LookDB"
@@ -78,6 +91,12 @@
                         Command="{Binding AttrCommand}"
                         Content="..\Resources\UI\attr.png"
                         Visibility="{Binding AttrButtVisibilities}"/>
+
+                <Button ToolTip="Права пользователя на объект"
+                        AutomationProperties.Name="Права пользователя на объект"
+                        Style="{StaticResource CustomImageButton}"
+                        Command="{Binding SelectedControl.ShowUserAccessCommand}"
+                        Content="{StaticResource UserAccessIcon}" />
             </UniformGrid>
 
             <StackPanel Grid.Row="2"
@@ -110,6 +129,7 @@
             <ContentPresenter Content="{Binding SelectedControl}" />
         </Grid>
     </Grid>
+    </DockPanel>
 
 </controls:DialogWindow>
     

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
@@ -8,7 +8,7 @@
 		<AssemblyProduct>PilotLookUp</AssemblyProduct>
 		<Product>PilotLookUp</Product>
 		<Description>PilotLookUp</Description>
-		<AssemblyVersion>2.8.1.0</AssemblyVersion>
+		<AssemblyVersion>2.8.1.6</AssemblyVersion>
 		<RootNamespace>PilotLookUp</RootNamespace>
 		<OutputType>Library</OutputType>
 	</PropertyGroup>
@@ -105,8 +105,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Ascon.Pilot.Bim.SDK" Version="26.15.0" />
-		<PackageReference Include="Ascon.Pilot.SDK" Version="26.15.0" />
+		<PackageReference Include="Ascon.Pilot.Bim.SDK" Version="26.13.0" />
+		<PackageReference Include="Ascon.Pilot.SDK" Version="26.13.0" />
 		<PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
 		<PackageReference Include="SimpleInjector" Version="5.5.0" />

@@ -2,6 +2,7 @@ using Ascon.Pilot.SDK.Menu;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Objects;
 using System.Linq;
+using PilotLookUp.View;
 
 namespace PilotLookUp.Model.Services
 {
@@ -21,13 +22,15 @@ namespace PilotLookUp.Model.Services
             _clientEventService = clientEventService;
         }
 
-        public void BuildMainMenu(IMenuBuilder builder)
+        public void BuildMainMenu(IMenuBuilder builder, string serverName)
         {
-            var item = builder.AddItem("PilotLookUp", 1).WithHeader("PilotLookUp");
+            var header = !DisplaySettings.ShowServerName || string.IsNullOrWhiteSpace(serverName) ? "PilotLookUp" : $"PilotLookUp · {serverName}";
+            var item = builder.AddItem("PilotLookUp", 1).WithHeader(header);
             item.WithSubmenu().AddItem("LookSelected", 0).WithHeader("LookSelected");
             item.WithSubmenu().AddItem("LookDB", 1).WithHeader("LookDB");
             item.WithSubmenu().AddItem("Search", 2).WithHeader("Search");
             item.WithSubmenu().AddItem("EventMonitor", 3).WithHeader("EventMonitor");
+            item.WithSubmenu().AddItem("PilotSettings", 4).WithHeader("Настройки…");
         }
 
         public void BuildLookSelectedItem(IMenuBuilder builder)
@@ -41,6 +44,9 @@ namespace PilotLookUp.Model.Services
 
             switch (name)
             {
+                case "PilotSettings":
+                    new SettingsWindow().ShowDialog();
+                    return;
                 case "LookDB":
                     _viewFactory.LookDB();
                     return;

@@ -1,0 +1,58 @@
+<Window x:Class="PilotLookUp.View.UserAccessWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PilotLookUp · Права пользователя" Width="760" Height="470"
+        MinWidth="580" MinHeight="330" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="Права на объект" FontSize="20" />
+            <TextBlock x:Name="ObjectName" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Content="Закрыть" IsCancel="True"
+                HorizontalAlignment="Right" Padding="12,3" Margin="0,12,0,0" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,10,0">
+                <Label DockPanel.Dock="Top" Content="Поиск по ФИО или логину" Target="{Binding ElementName=Query}" />
+                <TextBox x:Name="Query" DockPanel.Dock="Top" Padding="5" Margin="0,0,0,5"
+                         TextChanged="FilterChanged" AutomationProperties.Name="Поиск по ФИО или логину" />
+                <ListBox x:Name="People" DisplayMemberPath="Label" SelectionChanged="PersonChanged"
+                         AutomationProperties.Name="Пользователи оргструктуры">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="5,4" />
+                            <Setter Property="Foreground" Value="#17121D" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="ItemBorder" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#EEE5F3" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#6D4380" />
+                                                <Setter Property="Foreground" Value="White" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </DockPanel>
+            <DockPanel Grid.Column="1" Margin="10,0,0,0">
+                <TextBlock DockPanel.Dock="Top" Text="Действующие права" FontWeight="SemiBold" Margin="0,5,0,8" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="Result" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

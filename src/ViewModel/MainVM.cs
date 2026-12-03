@@ -1,6 +1,7 @@
-﻿using PilotLookUp.Commands;
+using PilotLookUp.Commands;
 using PilotLookUp.Enums;
 using PilotLookUp.Interfaces;
+using PilotLookUp.Model;
 using PilotLookUp.Objects.TypeHelpers;
 using System;
 using System.ComponentModel;
@@ -14,12 +15,15 @@ namespace PilotLookUp.ViewModel
     {
         private IPageService _pageController { get; }
 
-        public MainVM(IPageService pageService)
+        public MainVM(IPageService pageService, ServerIdentity serverIdentity)
         {
+            ServerName = "Сервер: " + serverIdentity.Name;
             _pageController = pageService;
             _pageController.PageChanged += page => SelectedControl = page;
             SelectedControl = _pageController.ActivePage;
         }
+
+        public string ServerName { get; }
 
         private IPage _selectedControl;
         public IPage SelectedControl
