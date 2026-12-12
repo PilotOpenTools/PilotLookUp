@@ -35,6 +35,8 @@ namespace PilotLookUp.ViewModel
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(TaskButtVisibilities));
                 OnPropertyChanged(nameof(AttrButtVisibilities));
+                OnPropertyChanged(nameof(UserAccessCommand));
+                OnPropertyChanged(nameof(UserAccessButtonVisibility));
                 OnPropertyChanged(nameof(ActivePage));
             }
         }
@@ -67,6 +69,11 @@ namespace PilotLookUp.ViewModel
         }
 
         public Visibility AttrButtVisibilities => TaskButtVisibilities;
+
+        public ICommand UserAccessCommand => (SelectedControl as LookUpVM)?.ShowUserAccessCommand;
+
+        public Visibility UserAccessButtonVisibility => SelectedControl is LookUpVM
+            ? Visibility.Visible : Visibility.Collapsed;
 
         private ICommand _lookDBCommand;
         public ICommand LookDBCommand => _lookDBCommand ??= new RelayCommand<object>(_ => _pageController.CreatePage(PagesName.DBPage));

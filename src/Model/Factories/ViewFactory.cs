@@ -35,7 +35,7 @@ namespace PilotLookUp.Model.Factories
             var window = new UserAccessWindow(selected.DisplayName, id,
                 () => _repository.GetPeople().Where(p => !p.IsDeleted)
                     .Select(p => new AccessPerson(p.Id, p.DisplayName, p.Login)).ToArray(),
-                personId => AccessExplanation.DescribeAsync(_repository, selected, personId));
+                personId => AccessExplanation.DescribeAsync(_repository, id, personId));
             window.Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
             window.ShowDialog();
         }

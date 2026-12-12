@@ -95,7 +95,8 @@
                 <Button ToolTip="Права пользователя на объект"
                         AutomationProperties.Name="Права пользователя на объект"
                         Style="{StaticResource CustomImageButton}"
-                        Command="{Binding SelectedControl.ShowUserAccessCommand}"
+                        Command="{Binding UserAccessCommand}"
+                        Visibility="{Binding UserAccessButtonVisibility, FallbackValue=Collapsed}"
                         Content="{StaticResource UserAccessIcon}" />
             </UniformGrid>
 

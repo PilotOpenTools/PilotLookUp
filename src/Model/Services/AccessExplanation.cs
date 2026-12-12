@@ -9,9 +9,8 @@ namespace PilotLookUp.Model.Services
 {
     internal static class AccessExplanation
     {
-        public static async Task<string> DescribeAsync(IObjectsRepository repository, IDataObject selected, int personId)
+        public static async Task<string> DescribeAsync(IObjectsRepository repository, Guid id, int personId)
         {
-            var id = selected.Id;
             var effective = repository.GetCurrentAccess(id, personId);
             var result = FormatAccess(effective, Environment.NewLine);
             try
@@ -20,7 +19,9 @@ namespace PilotLookUp.Model.Services
                 if (person.IsAdmin)
                     return result + "\n\nОснование — администратор базы Pilot.";
 
-                var current = selected;
+                var current = await repository.GetObjectWithTimeout(id);
+                if (current == null || current.State != DataState.Loaded)
+                    return result + "\n\nНе удалось загрузить актуальный объект. Основания доступа недоступны.";
                 var state = current.ObjectStateInfo?.State;
                 if (state == ObjectState.InRecycleBin || state == ObjectState.DeletedPermanently)
                     return result + "\n\nДоступ определён правилами Pilot для удалённого объекта.";
@@ -125,17 +126,37 @@ namespace PilotLookUp.Model.Services
             return $"{kind} «{unit.Title}» (#{id})";
         }
 
+        private static readonly (AccessLevel Flag, string Title)[] Actions = BuildActions();
+
+        private static (AccessLevel Flag, string Title)[] BuildActions()
+        {
+            var actions = new List<(AccessLevel Flag, string Title)>
+            {
+                (AccessLevel.View, "Просмотр"), (AccessLevel.Create, "Создание")
+            };
+            // In SDKs with separate flags, Edit is their composite. Other SDKs expose one Edit flag.
+            if (Enum.TryParse("EditAttributes", out AccessLevel editAttributes) &&
+                Enum.TryParse("EditFiles", out AccessLevel editFiles) &&
+                Enum.TryParse("Delete", out AccessLevel delete))
+            {
+                actions.Add((editAttributes, "Изменение атрибутов"));
+                actions.Add((editFiles, "Изменение файлов"));
+                actions.Add((delete, "Удаление"));
+            }
+            else if (Enum.TryParse("Edit", out AccessLevel edit))
+                actions.Add((edit, "Изменение"));
+
+            if (Enum.TryParse("Approve", out AccessLevel approve) || Enum.TryParse("Agreement", out approve))
+                actions.Add((approve, "Согласование"));
+            actions.Add((AccessLevel.Freeze, "Замораживание"));
+            actions.Add((AccessLevel.Share, "Делегирование прав"));
+            return actions.ToArray();
+        }
+
         private static string FormatAccess(AccessLevel access, string separator)
         {
             if (access == AccessLevel.None) return "Нет прав на объект.";
-            var actions = new (AccessLevel Flag, string Title)[]
-            {
-                (AccessLevel.View, "Просмотр"), (AccessLevel.Create, "Создание"),
-                (AccessLevel.EditAttributes, "Изменение атрибутов"), (AccessLevel.EditFiles, "Изменение файлов"),
-                (AccessLevel.Delete, "Удаление"), (AccessLevel.Agreement, "Согласование"),
-                (AccessLevel.Freeze, "Замораживание"), (AccessLevel.Share, "Делегирование прав")
-            };
-            var labels = actions.Where(a => access.HasFlag(a.Flag)).Select(a => a.Title);
+            var labels = Actions.Where(a => access.HasFlag(a.Flag)).Select(a => a.Title);
             return string.Join(separator, labels);
         }
     }
