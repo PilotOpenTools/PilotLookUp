@@ -63,6 +63,16 @@ dotnet test tests/PilotLookUp.Update.Tests
 
 В `src/Update/Core` нельзя использовать то, чего нет в net48 (records, `init`, новые API BCL): код собирается и там, и там.
 
+### Снимки окон
+
+```
+dotnet build tests/PilotLookUp.UiPreview -c Release
+tests\PilotLookUp.UiPreview\bin\Release\net48\PilotLookUp.UiPreview.exe shots light
+tests\PilotLookUp.UiPreview\bin\Release\net48\PilotLookUp.UiPreview.exe shots dark
+```
+
+Только Windows. Программа открывает окна настроек (вкладки «Общие» и «Обновления» в разных состояниях), окно прав пользователя и для сравнения основное окно с поддельными службами и снимает их в PNG в папку `shots`. Цвета берутся из `ColorScheme.Initialize` из `Ascon.Pilot.Theme`: акцент Pilot-ICE и светлая (Jedi) или тёмная (Sith) тема, как их задаёт клиент; цвета приблизительные, в клиенте их задаёт сама тема. В CI это шаг «Снимки окон»: снимки печатаются в журнал (base64) между строками `##PNG-BEGIN` и `##PNG-END`, а заодно шаг проверяет, что окна открываются без клиента. Новое окно PilotLookUp делайте на `Ascon.Pilot.Theme.Controls.DialogWindow` со словарём `Resources\StyleDictionary.xaml`, как основное, и добавляйте его в `Scenarios.cs`.
+
 ### Тесты внутри клиента
 
 Проект `tests/PilotLookUp.Tests` использует `[PilotFact]` и `ITestContext` из `PilotTestHost.Sdk`: тесты выполняются внутри живого клиента Pilot и обращаются к реальному `IObjectsRepository`. Поэтому:
