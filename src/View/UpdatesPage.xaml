@@ -38,13 +38,20 @@
         <CheckBox x:Name="AutoCheck" Grid.Row="5" Margin="0,16,0,0" Click="AutoCheckClick"
                   Content="Проверять обновления при запуске Pilot" />
 
-        <DockPanel Grid.Row="6" Margin="0,16,0,0">
-            <Button x:Name="ReleaseButton" DockPanel.Dock="Left" Content="Страница релиза" Click="ReleaseClick" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <!-- Каждая кнопка лежит в своей StackPanel и не растягивается по высоте слота: при масштабе 150% растянутая кнопка прямо в DockPanel теряла нижнюю строку границы -->
+        <Grid Grid.Row="6" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="ReleaseButton" Content="Страница релиза" Click="ReleaseClick" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="CheckButton" Content="Проверить" MinWidth="96" Margin="0,0,8,0" Click="CheckClick" />
                 <Button x:Name="SkipButton" Content="Пропустить версию" Margin="0,0,8,0" Click="SkipClick" />
                 <Button x:Name="InstallButton" Content="Обновить" MinWidth="96" IsDefault="True" Click="InstallClick" />
             </StackPanel>
-        </DockPanel>
+        </Grid>
     </Grid>
 </UserControl>

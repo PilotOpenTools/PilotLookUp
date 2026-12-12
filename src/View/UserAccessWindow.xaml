@@ -20,8 +20,10 @@
     <DockPanel TextElement.Foreground="{DynamicResource NormalForeground}">
         <TextBlock x:Name="ObjectName" DockPanel.Dock="Top" Margin="0,0,0,16" FontSize="16" FontWeight="SemiBold"
                    TextWrapping="Wrap" />
-        <Button DockPanel.Dock="Bottom" Content="Закрыть" IsCancel="True" MinWidth="96"
-                HorizontalAlignment="Right" Margin="0,12,0,0" />
+        <!-- Кнопка в StackPanel, а не прямо в DockPanel: при масштабе 150% растянутая кнопка теряла нижнюю строку границы -->
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Закрыть" IsCancel="True" MinWidth="96" />
+        </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
