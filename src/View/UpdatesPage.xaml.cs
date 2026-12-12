@@ -1,60 +1,63 @@
 using PilotLookUp.Update;
 using System;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Input;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace PilotLookUp.View
 {
-    /// <summary>Окно обновления: что установлено, что вышло, что можно сделать и почему нельзя. Устанавливает только по кнопке.</summary>
-    public partial class UpdateWindow : Window
+    /// <summary>
+    /// Вкладка «Обновления» окна настроек: что установлено, что вышло, что можно сделать и почему нельзя.
+    /// Устанавливает только по кнопке. Проверка идёт, когда вкладку впервые открыли.
+    /// </summary>
+    public partial class UpdatesPage : UserControl
     {
         private const int MaxNotes = 6000;
 
-        private readonly UpdateService _service;
+        private UpdateService _service;
         private CancellationTokenSource _cts;
         private bool _busy;
 
-        internal UpdateWindow(UpdateService service)
+        public UpdatesPage()
         {
             InitializeComponent();
-            _service = service;
-            Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
-            AutoCheck.IsChecked = service.Settings.AutoCheck;
-
-            service.StatusChanged += OnStatusChanged;
-            Closed += (s, e) =>
-            {
-                service.StatusChanged -= OnStatusChanged;
-                _cts?.Cancel();
-            };
-            // посреди установки окно не закрывается: файл уже скачан или пишется на сервер
-            Closing += (s, e) => e.Cancel = _busy && _service.Status.State == UpdateState.Installing;
             Loaded += async (s, e) =>
             {
-                if (_service.Status.State == UpdateState.NotChecked)
+                if (_service == null)
+                    return;
+                _service.StatusChanged -= OnStatusChanged;
+                _service.StatusChanged += OnStatusChanged;
+                Render(_service.Status);
+                if (_service.Status.State == UpdateState.NotChecked && !_busy)
                     await RunCheckAsync();
             };
+            Unloaded += (s, e) =>
+            {
+                if (_service != null)
+                    _service.StatusChanged -= OnStatusChanged;
+            };
+        }
+
+        internal void Attach(UpdateService service)
+        {
+            _service = service;
+            AutoCheck.IsChecked = service.Settings.AutoCheck;
             Render(service.Status);
         }
 
-        // IsCancel работает только у окна, открытого через ShowDialog; это окно открывается через Show, поэтому закрываем сами.
-        // Посреди установки Closing отменяет закрытие.
-        private void CloseClick(object sender, RoutedEventArgs e) => Close();
-
-        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        /// <summary>Окно закрывается: отменить загрузку и перестать слушать службу.</summary>
+        internal void Detach()
         {
-            base.OnPreviewKeyDown(e);
-            if (e.Key == Key.Escape && !e.Handled)
-            {
-                e.Handled = true;
-                Close();
-            }
+            if (_service != null)
+                _service.StatusChanged -= OnStatusChanged;
+            _cts?.Cancel();
         }
+
+        /// <summary>Посреди установки окно не закрывается: файл уже скачан или пишется на сервер.</summary>
+        internal bool IsInstalling => _busy && _service?.Status.State == UpdateState.Installing;
 
         private void OnStatusChanged(UpdateStatus status) =>
             Dispatcher.BeginInvoke(new Action(() => Render(status)));
@@ -64,15 +67,16 @@ namespace PilotLookUp.View
             Header.Text = "PilotLookUp " + ModuleVersion.Display(status.Running ?? _service.Running);
             Where.Text = Describe(_service.Install);
             StatusText.Text = status.Message ?? "";
-            StatusText.Foreground = status.State == UpdateState.InstallFailed || status.State == UpdateState.CheckFailed
-                ? Brushes.Firebrick
-                : SystemColors.ControlTextBrush;
+            if (status.State == UpdateState.InstallFailed || status.State == UpdateState.CheckFailed)
+                StatusText.SetResourceReference(TextBlock.ForegroundProperty, "InfoPanelErrorLineBrush");
+            else
+                StatusText.ClearValue(TextBlock.ForegroundProperty); // цвет текста по теме Pilot (светлая и тёмная)
 
             var notes = status.Latest?.Notes;
             NotesBox.Visibility = string.IsNullOrWhiteSpace(notes) ? Visibility.Collapsed : Visibility.Visible;
             if (!string.IsNullOrWhiteSpace(notes))
             {
-                NotesBox.Header = "Что нового в " + status.Latest.Tag;
+                NotesHeader.Text = "Что нового в " + status.Latest.Tag;
                 Notes.Text = notes.Length > MaxNotes ? notes.Substring(0, MaxNotes) + "…" : notes;
             }
 
@@ -159,7 +163,7 @@ namespace PilotLookUp.View
                 ? $"Загрузить PilotLookUp {version} на сервер Pilot?\n\nМодуль обновится у всех пользователей, которым он назначен: они получат его при следующем запуске Pilot. " +
                   "Прежняя версия останется в истории версий модуля."
                 : $"Установить PilotLookUp {version} в папку модуля?\n\n{_service.Install.Directory}\n\nНовая версия включится после перезапуска Pilot.";
-            if (MessageBox.Show(this, question, "PilotLookUp", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (MessageBox.Show(Window.GetWindow(this), question, "PilotLookUp", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             _cts = new CancellationTokenSource();

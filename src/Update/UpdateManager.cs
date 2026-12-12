@@ -12,12 +12,13 @@ using System.Windows;
 
 namespace PilotLookUp.Update
 {
-    /// <summary>Что нужно меню и окну настроек от обновления.</summary>
+    /// <summary>Что нужно окну настроек от обновления.</summary>
     internal interface IUpdateUi
     {
-        /// <summary>Заголовок пункта меню.</summary>
-        string MenuHeader { get; }
+        /// <summary>Служба обновления для вкладки «Обновления».</summary>
+        UpdateService Service { get; }
 
+        /// <summary>Открывает окно настроек на вкладке «Обновления» (так сообщается о новой версии).</summary>
         void ShowWindow();
     }
 
@@ -35,7 +36,6 @@ namespace PilotLookUp.Update
         private readonly UpdateService _service;
         private readonly IUpdateLog _log;
         private readonly object _sync = new object();
-        private UpdateWindow _window;
         private bool _started;
 
         private UpdateManager(UpdateService service, IUpdateLog log)
@@ -45,10 +45,6 @@ namespace PilotLookUp.Update
         }
 
         public UpdateService Service => _service;
-
-        // Главное меню Pilot строит один раз при запуске клиента, когда проверка ещё не началась, поэтому заголовок постоянный;
-        // о новой версии говорит окно, которое открывается само.
-        public string MenuHeader => "Обновления…";
 
         public static UpdateManager Create(IObjectsRepository repository, IObjectModifier modifier, IPilotServiceProvider services)
         {
@@ -146,15 +142,7 @@ namespace PilotLookUp.Update
                 return;
             }
 
-            if (_window != null && _window.IsLoaded)
-            {
-                _window.Activate();
-                return;
-            }
-
-            _window = new UpdateWindow(_service);
-            _window.Closed += (s, e) => _window = null;
-            _window.Show();
+            SettingsWindow.Open(this, SettingsTab.Updates);
         }
 
         private string DirectoryOfStandalone()

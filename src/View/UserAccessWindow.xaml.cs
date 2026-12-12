@@ -18,7 +18,7 @@ namespace PilotLookUp.View
         public string Label { get; }
     }
 
-    public partial class UserAccessWindow : Window
+    public partial class UserAccessWindow
     {
         private readonly Func<AccessPerson[]> _loadPeople;
         private readonly Func<int, Task<string>> _getAccess;

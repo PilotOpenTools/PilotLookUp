@@ -13,7 +13,7 @@ namespace PilotLookUp.Model.Services
         private readonly ISelectedService _selectedService;
         private readonly IClientEventService _clientEventService;
 
-        /// <summary>Обновление модуля: пункт меню и окно. null - обновление не подключено (тесты).</summary>
+        /// <summary>Обновление модуля для вкладки «Обновления» окна настроек. null - обновление не подключено (тесты).</summary>
         internal IUpdateUi Updates { get; set; }
 
         public MenuCommandHandler(
@@ -35,8 +35,6 @@ namespace PilotLookUp.Model.Services
             item.WithSubmenu().AddItem("Search", 2).WithHeader("Search");
             item.WithSubmenu().AddItem("EventMonitor", 3).WithHeader("EventMonitor");
             item.WithSubmenu().AddItem("PilotSettings", 4).WithHeader("Настройки…");
-            if (Updates != null)
-                item.WithSubmenu().AddItem("PilotUpdate", 5).WithHeader(Updates.MenuHeader);
         }
 
         public void BuildLookSelectedItem(IMenuBuilder builder)
@@ -51,10 +49,7 @@ namespace PilotLookUp.Model.Services
             switch (name)
             {
                 case "PilotSettings":
-                    new SettingsWindow(Updates).ShowDialog();
-                    return;
-                case "PilotUpdate":
-                    Updates?.ShowWindow();
+                    SettingsWindow.Open(Updates, SettingsTab.General);
                     return;
                 case "LookDB":
                     _viewFactory.LookDB();

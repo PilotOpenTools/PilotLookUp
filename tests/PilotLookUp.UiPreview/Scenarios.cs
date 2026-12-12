@@ -34,14 +34,19 @@ namespace PilotLookUp.UiPreview
         public static IEnumerable<Scenario> All()
         {
             yield return new Scenario { Name = "main-reference", Create = () => new MainView(null), CloseAfter = false, WaitMs = 2500 };
-            yield return new Scenario { Name = "settings", Create = () => Settings(), };
-            yield return new Scenario { Name = "updates-available", Create = () => Updates(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), WaitMs = 3000 };
-            yield return new Scenario { Name = "updates-current", Create = () => Updates(new Version(2, 9, 0, 0), Standalone(), null, "2.9.0.0"), WaitMs = 3000 };
-            yield return new Scenario { Name = "updates-no-rights", Create = () => Updates(new Version(2, 8, 1, 0), Server(), new PreviewServer(false), "2.9.0.0"), WaitMs = 3000 };
+            yield return new Scenario { Name = "settings", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), SettingsTab.General) };
+            yield return new Scenario { Name = "updates-available", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
+            yield return new Scenario { Name = "updates-current", Create = () => Settings(Service(new Version(2, 9, 0, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
+            yield return new Scenario { Name = "updates-no-rights", Create = () => Settings(Service(new Version(2, 8, 1, 0), Server(), new PreviewServer(false), "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
             yield return new Scenario { Name = "user-access", Create = UserAccess, Prepare = w => ((UserAccessWindow)w).People.SelectedIndex = 1, WaitMs = 2000 };
         }
 
-        private static Window Settings() => new SettingsWindow(new PreviewUi());
+        private static Window Settings(UpdateService service, SettingsTab tab)
+        {
+            var window = new SettingsWindow(new PreviewUi(service));
+            window.Select(tab);
+            return window;
+        }
 
         private static InstallInfo Standalone()
         {
@@ -58,7 +63,7 @@ namespace PilotLookUp.UiPreview
             Directory = @"C:\Users\user\AppData\Local\ASCON\Pilot-ICE Enterprise\Databases\demo\26.20\Plugins\0a1b2c3d",
         };
 
-        private static Window Updates(Version running, InstallInfo install, IServerModules server, string latest)
+        private static UpdateService Service(Version running, InstallInfo install, IServerModules server, string latest)
         {
             var zip = new byte[] { 1, 2, 3 };
             var json = ReleaseJson(latest, zip);
@@ -66,9 +71,8 @@ namespace PilotLookUp.UiPreview
             var work = Path.Combine(Path.GetTempPath(), "plu-preview-work-" + Guid.NewGuid().ToString("N"));
             var cache = Path.Combine(Path.GetTempPath(), "plu-preview-cache-" + Guid.NewGuid().ToString("N") + ".xml");
             var env = new UpdateEnvironment { Running = running, Install = install, WorkRoot = work };
-            var service = new UpdateService(env, new GitHubReleaseClient(http, cache, UpdateEnvironment.Repo, UpdateEnvironment.AssetName),
+            return new UpdateService(env, new GitHubReleaseClient(http, cache, UpdateEnvironment.Repo, UpdateEnvironment.AssetName),
                 new PackageDownloader(http), server, new StandaloneInstaller(install.Directory ?? work, work), new PreviewStore(), new PreviewLog());
-            return new UpdateWindow(service);
         }
 
         private static Window UserAccess() => new UserAccessWindow("Проект «Склад-2»", Guid.NewGuid(),
@@ -92,7 +96,8 @@ namespace PilotLookUp.UiPreview
 
     internal sealed class PreviewUi : IUpdateUi
     {
-        public string MenuHeader => "Обновления…";
+        public PreviewUi(UpdateService service) => Service = service;
+        public UpdateService Service { get; }
         public void ShowWindow() { }
     }
 
