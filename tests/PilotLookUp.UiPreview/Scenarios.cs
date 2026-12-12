@@ -1,4 +1,9 @@
+using PilotLookUp.Enums;
+using PilotLookUp.Interfaces;
+using PilotLookUp.Model;
+using PilotLookUp.Objects;
 using PilotLookUp.Update;
+using PilotLookUp.ViewModel;
 using PilotLookUp.View;
 using System;
 using System.Collections.Generic;
@@ -34,6 +39,8 @@ namespace PilotLookUp.UiPreview
         public static IEnumerable<Scenario> All()
         {
             yield return new Scenario { Name = "main-reference", Create = () => new MainView(null), CloseAfter = false, WaitMs = 2500 };
+            // Боковая панель на странице, где кнопок «Задачи», «Атрибуты» и «Права» быть не должно: остальные идут подряд, без дыр
+            yield return new Scenario { Name = "main-sidebar", Create = () => new MainView(new MainVM(new PreviewPages(), new ServerIdentity(null))), CloseAfter = false, WaitMs = 2500 };
             yield return new Scenario { Name = "settings", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), SettingsTab.General) };
             yield return new Scenario { Name = "updates-available", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
             yield return new Scenario { Name = "updates-current", Create = () => Settings(Service(new Version(2, 9, 0, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
@@ -93,6 +100,19 @@ namespace PilotLookUp.UiPreview
             "\"browser_download_url\":\"https://github.com/PilotOpenTools/PilotLookUp/releases/download/" + tag + "/PilotLookUp.zip\"}]}";
 
         private static string Quote(string text) => "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n") + "\"";
+    }
+
+    internal sealed class PreviewPage : IPage
+    {
+        public PagesName GetName() => PagesName.EventMonitor;
+    }
+
+    internal sealed class PreviewPages : IPageService
+    {
+        public IPage ActivePage { get; } = new PreviewPage();
+        public event Action<IPage> PageChanged { add { } remove { } }
+        public void GoToPage(PagesName pageName) { }
+        public void CreatePage(PagesName pageName, ObjectSet dataObj = null) { }
     }
 
     internal sealed class PreviewUi : IUpdateUi
