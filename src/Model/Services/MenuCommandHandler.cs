@@ -45,8 +45,8 @@ namespace PilotLookUp.Model.Services
 
         public void BuildLookSelectedItem(IMenuBuilder builder)
         {
-            // Контекстное меню (правая кнопка): значок проекта, как у кнопки в главном меню.
-            OpenToolsMenu.Decorate(builder.AddItem("LookSelected", 0).WithHeader("LookSelected"), OpenToolsIcons.LookUp);
+            // Контекстное меню (правая кнопка): тот же значок, что у команды «LookSelected» в выпадашке PilotOpenTools.
+            OpenToolsMenu.Decorate(builder.AddItem("LookSelected", 0).WithHeader("LookSelected"), OpenToolsIcons.LookSelected);
         }
 
         public void ItemClick(string name)
