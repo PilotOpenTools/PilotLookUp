@@ -14,7 +14,7 @@ namespace PilotLookUp.Model.Services
         private readonly ISelectedService _selectedService;
         private readonly IClientEventService _clientEventService;
 
-        /// <summary>Обновление модуля: пункт меню и окно. null - обновление не подключено (тесты).</summary>
+        /// <summary>Обновление модуля для вкладки «Обновления» окна настроек. null - обновление не подключено (тесты).</summary>
         internal IUpdateUi Updates { get; set; }
 
         public MenuCommandHandler(
@@ -29,9 +29,11 @@ namespace PilotLookUp.Model.Services
 
         public void BuildMainMenu(IMenuBuilder builder, string serverName)
         {
-            var header = !DisplaySettings.ShowServerName || string.IsNullOrWhiteSpace(serverName) ? "PilotLookUp" : $"PilotLookUp · {serverName}";
+            // Имя сервера пишется на головной кнопке «PilotOpenTools», а не на пункте PilotLookUp: подпись кладётся в общую ячейку,
+            // корень выпадашки создаёт тот модуль, чей Build пришёл первым, и берёт её оттуда. Настройка «Показывать имя сервера» в «Настройках».
+            OpenToolsMenu.SetRootSuffix(DisplaySettings.ShowServerName ? serverName : null);
             // Общая выпадашка «PilotOpenTools» в главном меню: PilotLookUp - группа внутри неё. null: меню строится повторно, группа уже есть.
-            var group = OpenToolsMenu.AddGroup(builder, OpenToolsMenu.RankLookUp, "LookUp", header, OpenToolsIcons.LookUp);
+            var group = OpenToolsMenu.AddGroup(builder, OpenToolsMenu.RankLookUp, "LookUp", "PilotLookUp", OpenToolsIcons.LookUp);
             if (group == null)
                 return;
             OpenToolsMenu.Decorate(group.AddItem("LookSelected", 0).WithHeader("LookSelected"), OpenToolsIcons.LookSelected);
@@ -39,13 +41,12 @@ namespace PilotLookUp.Model.Services
             OpenToolsMenu.Decorate(group.AddItem("Search", 2).WithHeader("Search"), OpenToolsIcons.Search);
             OpenToolsMenu.Decorate(group.AddItem("EventMonitor", 3).WithHeader("EventMonitor"), OpenToolsIcons.Events);
             OpenToolsMenu.Decorate(group.AddItem("PilotSettings", 4).WithHeader("Настройки…"), OpenToolsIcons.Settings);
-            if (Updates != null)
-                group.AddItem("PilotUpdate", 5).WithHeader(Updates.MenuHeader);
         }
 
         public void BuildLookSelectedItem(IMenuBuilder builder)
         {
-            builder.AddItem("LookSelected", 0).WithHeader("LookSelected");
+            // Контекстное меню (правая кнопка): значок проекта, как у кнопки в главном меню.
+            OpenToolsMenu.Decorate(builder.AddItem("LookSelected", 0).WithHeader("LookSelected"), OpenToolsIcons.LookUp);
         }
 
         public void ItemClick(string name)
@@ -55,10 +56,7 @@ namespace PilotLookUp.Model.Services
             switch (name)
             {
                 case "PilotSettings":
-                    new SettingsWindow(Updates).ShowDialog();
-                    return;
-                case "PilotUpdate":
-                    Updates?.ShowWindow();
+                    SettingsWindow.Open(Updates, SettingsTab.General);
                     return;
                 case "LookDB":
                     _viewFactory.LookDB();

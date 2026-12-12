@@ -31,7 +31,11 @@ namespace PilotLookUp.ViewModel
             get => _selectedControl;
             set
             {
+                if (_selectedControl is INotifyPropertyChanged oldPage)
+                    oldPage.PropertyChanged -= OnPagePropertyChanged;
                 _selectedControl = value;
+                if (_selectedControl is INotifyPropertyChanged newPage)
+                    newPage.PropertyChanged += OnPagePropertyChanged;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(TaskButtVisibilities));
                 OnPropertyChanged(nameof(AttrButtVisibilities));
@@ -39,6 +43,16 @@ namespace PilotLookUp.ViewModel
                 OnPropertyChanged(nameof(UserAccessButtonVisibility));
                 OnPropertyChanged(nameof(ActivePage));
             }
+        }
+
+        // Кнопки боковой панели зависят от выбранного объекта страницы, а не только от самой страницы
+        private void OnPagePropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(LookUpVM.DataObjectSelected))
+                return;
+            OnPropertyChanged(nameof(TaskButtVisibilities));
+            OnPropertyChanged(nameof(AttrButtVisibilities));
+            OnPropertyChanged(nameof(UserAccessButtonVisibility));
         }
 
         public PagesName ActivePage => _pageController.ActivePage.GetName();
@@ -64,7 +78,8 @@ namespace PilotLookUp.ViewModel
                     return Visibility.Visible;
                 else if (SelectedControl is TaskTreeVM || SelectedControl is AttrVM)
                     return Visibility.Visible;
-                return Visibility.Hidden;
+                // Collapsed, а не Hidden: скрытая кнопка занимает место в UniformGrid и оставляет дыру в колонке
+                return Visibility.Collapsed;
             }
         }
 
@@ -72,7 +87,8 @@ namespace PilotLookUp.ViewModel
 
         public ICommand UserAccessCommand => (SelectedControl as LookUpVM)?.ShowUserAccessCommand;
 
-        public Visibility UserAccessButtonVisibility => SelectedControl is LookUpVM
+        // Кнопка есть только когда ею можно воспользоваться: выбран объект базы, у которого есть права
+        public Visibility UserAccessButtonVisibility => SelectedControl is LookUpVM { CanShowUserAccess: true }
             ? Visibility.Visible : Visibility.Collapsed;
 
         private ICommand _lookDBCommand;
@@ -93,7 +109,12 @@ namespace PilotLookUp.ViewModel
         private ICommand _eventMonitorCommand;
         public ICommand EventMonitorCommand => _eventMonitorCommand ??= new RelayCommand<object>(_ => _pageController.GoToPage(PagesName.EventMonitor));
 
-        public void Dispose() => (_pageController as IDisposable)?.Dispose();
+        public void Dispose()
+        {
+            if (_selectedControl is INotifyPropertyChanged page)
+                page.PropertyChanged -= OnPagePropertyChanged;
+            (_pageController as IDisposable)?.Dispose();
+        }
 
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -6,6 +6,8 @@ using Ascon.Pilot.SDK.Menu;
 using Ascon.Pilot.SDK.Toolbar;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Model;
+using PilotLookUp.Model.Services;
+using PilotOpenTools.Menu;
 using PilotLookUp.Update;
 using PilotLookUp.Utils;
 using System;
@@ -74,6 +76,15 @@ namespace PilotLookUp
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
             _clientInfo = clientInfo;
+            // Имя сервера - подпись к головной кнопке «PilotOpenTools»: кладём в общую ячейку до первой сборки меню, чтобы корень выпадашки
+            // получил её, даже если его создаст другой модуль.
+            try
+            {
+                OpenToolsMenu.SetRootSuffix(DisplaySettings.ShowServerName ? GetServerName() : null);
+            }
+            catch (Exception)
+            {
+            }
 
             // BIM-сервисы есть только в Pilot-BIM; в Pilot-ICE вернется пусто -
             // BIM-функции мягко отключаются (IBimModelService.IsAvailable == false)
@@ -129,7 +140,7 @@ namespace PilotLookUp
         {
             BuildContextMenu(builder, context);
             if (context.SelectedObjects?.Count() == 1)
-                builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект");
+                OpenToolsMenu.Decorate(builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект"), OpenToolsIcons.Access);
         }
 
         private string GetServerName()

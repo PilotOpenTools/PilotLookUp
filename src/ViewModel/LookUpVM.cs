@@ -117,6 +117,7 @@ namespace PilotLookUp.ViewModel
                     else
                         Info = null;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(CanShowUserAccess));
                     CommandManager.InvalidateRequerySuggested();
                 }
             }
@@ -238,7 +239,10 @@ namespace PilotLookUp.ViewModel
                     catch (Exception ex) { MessageBox.Show(ex.Message, "Права на объект"); }
                 }
             },
-            _ => DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject);
+            _ => CanShowUserAccess);
+
+        // Права есть только у объекта базы (IDataObject): для узла вроде ObjectsRepository, файла или задачи кнопка не нужна
+        public bool CanShowUserAccess => DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject;
 
         private ICommand _copyCommand;
         public ICommand CopyCommand => _copyCommand ??= new RelayCommand<string>(CopyToClipboard);

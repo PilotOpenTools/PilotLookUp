@@ -105,6 +105,11 @@
 	  <None Remove="Resources\UI\task.png" />
 	</ItemGroup>
 
+	<!-- Снимки окон (tests/PilotLookUp.UiPreview) создают окна с внутренними конструкторами -->
+	<ItemGroup>
+		<InternalsVisibleTo Include="PilotLookUp.UiPreview" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Ascon.Pilot.Bim.SDK" Version="$(PilotSdkVersion)" />
 		<PackageReference Include="Ascon.Pilot.SDK" Version="$(PilotSdkVersion)" />
