@@ -4,6 +4,7 @@ using PilotLookUp.Objects;
 using PilotLookUp.Update;
 using System.Linq;
 using PilotLookUp.View;
+using PilotOpenTools.Menu;
 
 namespace PilotLookUp.Model.Services
 {
@@ -29,14 +30,17 @@ namespace PilotLookUp.Model.Services
         public void BuildMainMenu(IMenuBuilder builder, string serverName)
         {
             var header = !DisplaySettings.ShowServerName || string.IsNullOrWhiteSpace(serverName) ? "PilotLookUp" : $"PilotLookUp · {serverName}";
-            var item = builder.AddItem("PilotLookUp", 1).WithHeader(header);
-            item.WithSubmenu().AddItem("LookSelected", 0).WithHeader("LookSelected");
-            item.WithSubmenu().AddItem("LookDB", 1).WithHeader("LookDB");
-            item.WithSubmenu().AddItem("Search", 2).WithHeader("Search");
-            item.WithSubmenu().AddItem("EventMonitor", 3).WithHeader("EventMonitor");
-            item.WithSubmenu().AddItem("PilotSettings", 4).WithHeader("Настройки…");
+            // Общая выпадашка «PilotOpenTools» в главном меню: PilotLookUp - группа внутри неё. null: меню строится повторно, группа уже есть.
+            var group = OpenToolsMenu.AddGroup(builder, OpenToolsMenu.RankLookUp, "LookUp", header, OpenToolsIcons.LookUp);
+            if (group == null)
+                return;
+            OpenToolsMenu.Decorate(group.AddItem("LookSelected", 0).WithHeader("LookSelected"), OpenToolsIcons.LookSelected);
+            OpenToolsMenu.Decorate(group.AddItem("LookDB", 1).WithHeader("LookDB"), OpenToolsIcons.LookDb);
+            OpenToolsMenu.Decorate(group.AddItem("Search", 2).WithHeader("Search"), OpenToolsIcons.Search);
+            OpenToolsMenu.Decorate(group.AddItem("EventMonitor", 3).WithHeader("EventMonitor"), OpenToolsIcons.Events);
+            OpenToolsMenu.Decorate(group.AddItem("PilotSettings", 4).WithHeader("Настройки…"), OpenToolsIcons.Settings);
             if (Updates != null)
-                item.WithSubmenu().AddItem("PilotUpdate", 5).WithHeader(Updates.MenuHeader);
+                group.AddItem("PilotUpdate", 5).WithHeader(Updates.MenuHeader);
         }
 
         public void BuildLookSelectedItem(IMenuBuilder builder)
