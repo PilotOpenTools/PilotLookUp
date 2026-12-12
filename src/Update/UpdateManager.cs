@@ -60,7 +60,7 @@ namespace PilotLookUp.Update
                 var store = new FileUpdateStore(Path.Combine(data, "update.xml"), log);
 
                 var debug = assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled == true;
-                var install = InstallLocator.Classify(assembly.Location, debug, IsReparsePoint);
+                var install = InstallLocator.Classify(FileUtil.WithDiskCase(assembly.Location), debug, IsReparsePoint);
                 var running = ModuleVersion.Normalize(assembly.GetName().Version);
                 var env = new UpdateEnvironment
                 {
@@ -161,7 +161,7 @@ namespace PilotLookUp.Update
         {
             var assembly = typeof(UpdateManager).Assembly;
             var debug = assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled == true;
-            var install = InstallLocator.Classify(assembly.Location, debug, IsReparsePoint);
+            var install = InstallLocator.Classify(FileUtil.WithDiskCase(assembly.Location), debug, IsReparsePoint);
             return install.Kind == InstallKind.Standalone ? install.Directory : null;
         }
 

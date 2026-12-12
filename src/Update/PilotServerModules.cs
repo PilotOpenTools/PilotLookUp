@@ -136,7 +136,7 @@ namespace PilotLookUp.Update
                 var access = _repository.GetCurrentAccess(raw.Id, person.Id);
                 module.CanEdit = (access & AccessLevel.Edit) == AccessLevel.Edit;
                 if (!module.CanEdit)
-                    module.CannotEditWhy = "у вас нет права на изменение объекта этого модуля";
+                    module.CannotEditWhy = "у вас такого права нет";
                 _log?.Info($"Права на объект модуля {raw.Id}: {access}");
             }
             _log?.Info($"Объект модуля {raw.Id} «{raw.Name}»: версия в базе {(module.DbVersion != null ? ModuleVersion.Display(module.DbVersion) : "не прочитана")}, " +

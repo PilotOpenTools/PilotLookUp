@@ -102,7 +102,7 @@ namespace PilotLookUp.Update
         {
             var lookup = input.Server;
             if (lookup != null && lookup.NoAccess)
-                return result(UpdateState.NoRights, $"Вышла версия {latestText}, у вас {runningText}. Обновить модуль на сервере может администратор: {lookup.Problem}.", null);
+                return result(UpdateState.NoRights, $"Вышла версия {latestText}, у вас {runningText}. Обновить модуль на сервере может администратор или пользователь с правом на изменение его объекта: {lookup.Problem}.", null);
             if (lookup == null || lookup.Module == null)
             {
                 var problem = lookup?.Problem ?? "модуль на сервере не найден";
@@ -139,7 +139,7 @@ namespace PilotLookUp.Update
             if (module.IsFrozen)
                 return result(UpdateState.NoRights, $"Вышла версия {latestText}, но объект модуля на сервере заморожен: обновить его сейчас нельзя.", module);
             if (!module.CanEdit)
-                return result(UpdateState.NoRights, $"Вышла версия {latestText}, у вас {runningText}. Обновить модуль на сервере может администратор" +
+                return result(UpdateState.NoRights, $"Вышла версия {latestText}, у вас {runningText}. Обновить модуль на сервере может администратор или пользователь с правом на изменение его объекта" +
                     (string.IsNullOrEmpty(module.CannotEditWhy) ? "." : $" ({module.CannotEditWhy})."), module);
             if (!release.CanInstall)
                 return result(UpdateState.InfoOnly, NoChecksum(latestText, release), module);
