@@ -23,10 +23,10 @@
         <TabControl x:Name="Tabs">
             <TabItem x:Name="GeneralTab" Header="Общие">
                 <StackPanel Margin="0,16,0,0">
-                    <CheckBox x:Name="ShowServer" Content="Показывать имя сервера в меню PilotLookUp" Click="ShowServerClick" />
+                    <CheckBox x:Name="ShowServer" Content="Показывать имя сервера в заголовке меню PilotOpenTools" Click="ShowServerClick" />
                     <TextBlock x:Name="ShowServerHint" Margin="24,6,0,0" TextWrapping="Wrap"
                                Foreground="{DynamicResource ReadOnlyForeground}"
-                               Text="Название меню обновится, когда Pilot в следующий раз построит меню, обычно после перезапуска клиента." />
+                               Text="Заголовок меню «PilotOpenTools» обновится, когда Pilot в следующий раз построит меню, обычно после перезапуска клиента." />
                     <TextBlock x:Name="SaveError" Margin="24,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"
                                Foreground="{DynamicResource InfoPanelErrorLineBrush}" />
                 </StackPanel>

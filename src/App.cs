@@ -6,6 +6,8 @@ using Ascon.Pilot.SDK.Menu;
 using Ascon.Pilot.SDK.Toolbar;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Model;
+using PilotLookUp.Model.Services;
+using PilotOpenTools.Menu;
 using PilotLookUp.Update;
 using PilotLookUp.Utils;
 using System;
@@ -51,6 +53,8 @@ namespace PilotLookUp
         IToolbar<DocumentAnnotationsListContext>,
         IToolbar<SignatureRequestsContext>
     {
+        // Пункты PilotLookUp в контекстном меню лежат в общем блоке PilotOpenTools (см. OpenToolsMenu.AddContextItem), имя пункта несёт ранг.
+        private static readonly string UserAccessItem = OpenToolsMenu.ContextItemName(OpenToolsMenu.RankLookUp, "UserAccess");
         private const string MenuSource = "Menu";
         private const string ToolbarSource = "Toolbar";
 
@@ -74,6 +78,15 @@ namespace PilotLookUp
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
             _clientInfo = clientInfo;
+            // Имя сервера - подпись к головной кнопке «PilotOpenTools»: кладём в общую ячейку до первой сборки меню, чтобы корень выпадашки
+            // получил её, даже если его создаст другой модуль.
+            try
+            {
+                OpenToolsMenu.SetRootSuffix(DisplaySettings.ShowServerName ? GetServerName() : null);
+            }
+            catch (Exception)
+            {
+            }
 
             // BIM-сервисы есть только в Pilot-BIM; в Pilot-ICE вернется пусто -
             // BIM-функции мягко отключаются (IBimModelService.IsAvailable == false)
@@ -129,7 +142,7 @@ namespace PilotLookUp
         {
             BuildContextMenu(builder, context);
             if (context.SelectedObjects?.Count() == 1)
-                builder.AddItem("PilotUserAccess", 1).WithHeader("Права пользователя на объект");
+                OpenToolsMenu.AddContextItem(builder, OpenToolsMenu.RankLookUp, "UserAccess", "Права пользователя на объект", OpenToolsIcons.Access);
         }
 
         private string GetServerName()
@@ -148,7 +161,7 @@ namespace PilotLookUp
         public void OnMenuItemClick(string name, MainViewContext context) => _menuHandler.ItemClick(name);
         public void OnMenuItemClick(string name, ObjectsViewContext context)
         {
-            if (name == "PilotUserAccess")
+            if (name == UserAccessItem)
             {
                 var objects = context.SelectedObjects?.ToList();
                 if (objects?.Count == 1)
