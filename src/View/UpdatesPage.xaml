@@ -26,6 +26,7 @@
             </Grid.RowDefinitions>
             <TextBlock x:Name="NotesHeader" Grid.Row="0" Margin="0,0,0,6" FontWeight="SemiBold" />
             <TextBox x:Name="Notes" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60"
+                     Foreground="{DynamicResource NormalForeground}"
                      VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Что нового" />
         </Grid>
 

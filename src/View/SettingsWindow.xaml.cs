@@ -68,10 +68,7 @@ namespace PilotLookUp.View
         internal void Select(SettingsTab tab) =>
             Tabs.SelectedItem = tab == SettingsTab.Updates && UpdatesTab.Visibility == Visibility.Visible ? (object)UpdatesTab : GeneralTab;
 
-        // IsCancel работает только у окна, открытого через ShowDialog; это окно открывается через Show, поэтому закрываем сами.
-        // Посреди установки Closing отменяет закрытие.
-        private void CloseClick(object sender, RoutedEventArgs e) => Close();
-
+        // Окно открывается через Show, поэтому Esc закрываем сами. Посреди установки Closing отменяет закрытие.
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);

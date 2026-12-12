@@ -17,7 +17,7 @@
         </ResourceDictionary>
     </controls:DialogWindow.Resources>
 
-    <DockPanel>
+    <DockPanel TextElement.Foreground="{DynamicResource NormalForeground}">
         <TextBlock x:Name="ObjectName" DockPanel.Dock="Top" Margin="0,0,0,16" FontSize="16" FontWeight="SemiBold"
                    TextWrapping="Wrap" />
         <Button DockPanel.Dock="Bottom" Content="Закрыть" IsCancel="True" MinWidth="96"
@@ -33,6 +33,7 @@
                 <TextBox x:Name="Query" DockPanel.Dock="Top" Margin="0,0,0,8"
                          TextChanged="FilterChanged" AutomationProperties.Name="Поиск по ФИО или логину" />
                 <ListBox x:Name="People" DisplayMemberPath="Label" SelectionChanged="PersonChanged"
+                         ItemContainerStyle="{StaticResource ListBoxItem_Style}"
                          AutomationProperties.Name="Пользователи оргструктуры" />
             </DockPanel>
             <DockPanel Grid.Column="1" Margin="12,0,0,0">

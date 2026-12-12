@@ -38,6 +38,7 @@ namespace PilotLookUp.UiPreview
             yield return new Scenario { Name = "updates-available", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
             yield return new Scenario { Name = "updates-current", Create = () => Settings(Service(new Version(2, 9, 0, 0), Standalone(), null, "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
             yield return new Scenario { Name = "updates-no-rights", Create = () => Settings(Service(new Version(2, 8, 1, 0), Server(), new PreviewServer(false), "2.9.0.0"), SettingsTab.Updates), WaitMs = 3000 };
+            yield return new Scenario { Name = "updates-error", Create = () => Settings(Service(new Version(2, 8, 1, 0), Standalone(), null, "2.9.0.0", fail: true), SettingsTab.Updates), WaitMs = 3000 };
             yield return new Scenario { Name = "user-access", Create = UserAccess, Prepare = w => ((UserAccessWindow)w).People.SelectedIndex = 1, WaitMs = 2000 };
         }
 
@@ -63,11 +64,11 @@ namespace PilotLookUp.UiPreview
             Directory = @"C:\Users\user\AppData\Local\ASCON\Pilot-ICE Enterprise\Databases\demo\26.20\Plugins\0a1b2c3d",
         };
 
-        private static UpdateService Service(Version running, InstallInfo install, IServerModules server, string latest)
+        private static UpdateService Service(Version running, InstallInfo install, IServerModules server, string latest, bool fail = false)
         {
             var zip = new byte[] { 1, 2, 3 };
             var json = ReleaseJson(latest, zip);
-            var http = new HttpClient(new PreviewHandler(json));
+            var http = new HttpClient(new PreviewHandler(json, fail ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK));
             var work = Path.Combine(Path.GetTempPath(), "plu-preview-work-" + Guid.NewGuid().ToString("N"));
             var cache = Path.Combine(Path.GetTempPath(), "plu-preview-cache-" + Guid.NewGuid().ToString("N") + ".xml");
             var env = new UpdateEnvironment { Running = running, Install = install, WorkRoot = work };
@@ -104,11 +105,17 @@ namespace PilotLookUp.UiPreview
     internal sealed class PreviewHandler : HttpMessageHandler
     {
         private readonly string _json;
-        public PreviewHandler(string json) => _json = json;
+        private readonly HttpStatusCode _code;
+
+        public PreviewHandler(string json, HttpStatusCode code = HttpStatusCode.OK)
+        {
+            _json = json;
+            _code = code;
+        }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(_json, Encoding.UTF8, "application/json"), RequestMessage = request };
+            var response = new HttpResponseMessage(_code) { Content = new StringContent(_json, Encoding.UTF8, "application/json"), RequestMessage = request };
             return Task.FromResult(response);
         }
     }

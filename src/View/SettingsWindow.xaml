@@ -4,7 +4,7 @@
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:local="clr-namespace:PilotLookUp.View"
                        Title="Настройки PilotLookUp"
-                       Width="700" Height="620"
+                       Width="700" Height="560"
                        ResizeMode="NoResize"
                        WindowStartupLocation="CenterOwner"
                        ShowInTaskbar="False">
@@ -18,13 +18,9 @@
         </ResourceDictionary>
     </controls:DialogWindow.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <TabControl x:Name="Tabs" Grid.Row="0">
+    <!-- Кнопки «Закрыть» нет: настройки применяются сразу, а закрыть окно можно крестиком или Esc, как и остальные окна Pilot -->
+    <Grid TextElement.Foreground="{DynamicResource NormalForeground}" Margin="0,0,0,4">
+        <TabControl x:Name="Tabs">
             <TabItem x:Name="GeneralTab" Header="Общие">
                 <StackPanel Margin="0,16,0,0">
                     <CheckBox x:Name="ShowServer" Content="Показывать имя сервера в меню PilotLookUp" Click="ShowServerClick" />
@@ -39,8 +35,5 @@
                 <local:UpdatesPage x:Name="UpdatesPage" Margin="0,16,0,0" />
             </TabItem>
         </TabControl>
-
-        <Button x:Name="CloseButton" Grid.Row="1" Content="Закрыть" MinWidth="96" HorizontalAlignment="Right"
-                Margin="0,12,0,0" Click="CloseClick" />
     </Grid>
 </controls:DialogWindow>
