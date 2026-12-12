@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PilotLookUp", "src\PilotLoo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PilotLookUp.Update.Tests", "tests\PilotLookUp.Update.Tests\PilotLookUp.Update.Tests.csproj", "{9E84290F-F5B9-4D79-87CE-1DB7602B8D07}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PilotLookUp.UiPreview", "tests\PilotLookUp.UiPreview\PilotLookUp.UiPreview.csproj", "{3C2A7B54-5E0D-4B7A-9A53-2F0E5D1B6C88}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{9E84290F-F5B9-4D79-87CE-1DB7602B8D07}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9E84290F-F5B9-4D79-87CE-1DB7602B8D07}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9E84290F-F5B9-4D79-87CE-1DB7602B8D07}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C2A7B54-5E0D-4B7A-9A53-2F0E5D1B6C88}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C2A7B54-5E0D-4B7A-9A53-2F0E5D1B6C88}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C2A7B54-5E0D-4B7A-9A53-2F0E5D1B6C88}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C2A7B54-5E0D-4B7A-9A53-2F0E5D1B6C88}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -45,3 +45,13 @@ jobs:
         env:
           PILOTLOOKUP_RELEASE_ZIP: ${{ github.workspace }}\bin\Release\PilotLookUp.zip
         run: dotnet test tests/PilotLookUp.Update.Tests -c Release
+
+      # Окна создаются с поддельными службами и снимаются в PNG: заодно это проверка, что они вообще открываются без клиента.
+      # Снимки печатаются в журнал (base64) между строками ##PNG-BEGIN и ##PNG-END и лежат в папке shots.
+      - name: Снимки окон
+        shell: pwsh
+        run: |
+          dotnet build tests/PilotLookUp.UiPreview -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Сборка снимков окон не удалась' }
+          & tests/PilotLookUp.UiPreview/bin/Release/net48/PilotLookUp.UiPreview.exe shots | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'Не все окна удалось открыть и снять' }
