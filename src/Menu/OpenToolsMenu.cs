@@ -80,6 +80,10 @@ namespace PilotOpenTools.Menu
         public const int RankOther = 90;
 
         private const string ItemPrefix = "OpenTools_";
+        private const string ContextPrefix = "OpenToolsCtx_";
+
+        /// <summary>Переменная среды с путём к файлу: если задана, сборка контекстных меню пишет в него, что видела и куда вставила пункт (для проверки в живом клиенте).</summary>
+        public const string TraceVariable = "PILOTOPENTOOLS_MENU_TRACE";
 
         /// <summary>
         /// Внутреннее имя пункта инструмента: <c>OpenTools_&lt;ранг из двух цифр&gt;_&lt;Id&gt;</c>. Только латиница, цифры и «_»
@@ -134,6 +138,106 @@ namespace PilotOpenTools.Menu
             if (dropdown.ItemNames.Contains(name))
                 return null;
             return Decorate(dropdown.AddItem(name, IndexFor(dropdown, name)).WithHeader(header), icon).WithSubmenu();
+        }
+
+        /// <summary>
+        /// Внутреннее имя пункта в контекстном меню (правая кнопка): <c>OpenToolsCtx_&lt;ранг из двух цифр&gt;_&lt;Id&gt;</c>, те же правила, что у <see cref="ItemName"/>.
+        /// Щелчок приходит в <c>OnMenuItemClick</c> с этим именем.
+        /// </summary>
+        public static string ContextItemName(int rank, string id)
+        {
+            return ContextPrefix + ItemName(rank, id).Substring(ItemPrefix.Length);
+        }
+
+        /// <summary>
+        /// Пункт в общий блок PilotOpenTools контекстного меню: все пункты расширений организации лежат вместе, после разделителя, в порядке рангов
+        /// (чат 10, PilotLookUp 20, ...), в любом порядке загрузки модулей. Блок начинается с разделителя, который ставит тот модуль, чей <c>Build</c> пришёл первым
+        /// (в пустом меню разделитель не нужен). Следующий модуль вставляет пункт среди уже лежащих пунктов блока по имени, а не в конец меню, поэтому чужие пункты,
+        /// добавленные между модулями, блок не разрывают. Возвращает false, если пункт уже есть.
+        /// Если клиент не даёт опираться на позиции (число имён не равно числу пунктов), пункт добавляется в конец меню, а разделитель ставит только первый.
+        /// </summary>
+        public static bool AddContextItem(IMenuBuilder menu, int rank, string id, string header, OpenToolsIcon icon)
+        {
+            var name = ContextItemName(rank, id);
+            int count;
+            var names = SnapshotNames(menu, out count);
+            if (names.Contains(name))
+                return false;
+            var aligned = names.Count == count;
+            var index = count;
+            var addSeparator = false;
+            var blockItems = 0;
+            for (var i = 0; i < names.Count; i++)
+                if (names[i] != null && names[i].StartsWith(ContextPrefix, StringComparison.Ordinal))
+                    blockItems++;
+            if (blockItems == 0)
+                addSeparator = count > 0;
+            else if (aligned)
+            {
+                var last = -1;
+                var greater = -1;
+                for (var i = 0; i < names.Count; i++)
+                {
+                    if (names[i] == null || !names[i].StartsWith(ContextPrefix, StringComparison.Ordinal))
+                        continue;
+                    last = i;
+                    if (greater < 0 && string.CompareOrdinal(names[i], name) > 0)
+                        greater = i;
+                }
+                index = greater >= 0 ? greater : last + 1;
+            }
+            Trace(name, names, count, aligned, index, addSeparator);
+            if (addSeparator)
+            {
+                try
+                {
+                    menu.AddSeparator(index);
+                    index++;
+                }
+                catch (Exception)
+                {
+                }
+            }
+            Decorate(menu.AddItem(name, index).WithHeader(header), icon);
+            return true;
+        }
+
+        private static List<string> SnapshotNames(IMenuBuilder menu, out int count)
+        {
+            List<string> names;
+            try
+            {
+                names = (menu.ItemNames ?? Enumerable.Empty<string>()).ToList();
+            }
+            catch (Exception)
+            {
+                names = new List<string>();
+            }
+            try
+            {
+                count = menu.Count;
+            }
+            catch (Exception)
+            {
+                count = names.Count;
+            }
+            return names;
+        }
+
+        private static void Trace(string name, List<string> names, int count, bool aligned, int index, bool separator)
+        {
+            try
+            {
+                var path = Environment.GetEnvironmentVariable(TraceVariable);
+                if (string.IsNullOrEmpty(path))
+                    return;
+                var line = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " context " + name + " count=" + count + " names=" + names.Count
+                    + " aligned=" + aligned + " index=" + index + " separator=" + separator + " [" + string.Join("|", names.Select(n => n ?? "<null>")) + "]" + Environment.NewLine;
+                File.AppendAllText(path, line);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         /// <summary>Значок на пункт меню. Ошибка со значком не должна ломать меню: пункт остаётся без значка.</summary>
@@ -335,6 +439,8 @@ namespace PilotOpenTools.Menu
         public static readonly OpenToolsIcon Search = new OpenToolsIcon("M17 10.5 A6.5 6.5 0 1 1 4 10.5 A6.5 6.5 0 1 1 17 10.5 Z M15.5 15.5 L21 21");
         public static readonly OpenToolsIcon Events = new OpenToolsIcon("M3 12 H7 L9.5 6 L13.5 18 L16 12 H21");
         public static readonly OpenToolsIcon Settings = new OpenToolsIcon("M4 7 H6 M10 7 H20 M10 7 A2 2 0 1 1 6 7 A2 2 0 1 1 10 7 Z M4 17 H14 M18 17 H20 M18 17 A2 2 0 1 1 14 17 A2 2 0 1 1 18 17 Z");
+        /// <summary>Облачко: «Спросить у ИИ» в контекстном меню.</summary>
+        public static readonly OpenToolsIcon Ask = new OpenToolsIcon("M5 5 H19 A2 2 0 0 1 21 7 V14 A2 2 0 0 1 19 16 H11 L7 20 V16 H5 A2 2 0 0 1 3 14 V7 A2 2 0 0 1 5 5 Z M8 9.5 H16 M8 12.5 H13");
         /// <summary>Ключ: права пользователя на объект.</summary>
         public static readonly OpenToolsIcon Access = new OpenToolsIcon("M15.5 8.5 A4.5 4.5 0 1 1 6.5 8.5 A4.5 4.5 0 1 1 15.5 8.5 Z M10 13 L10 21 M10 17 H13 M10 20 H12.5");
     }
