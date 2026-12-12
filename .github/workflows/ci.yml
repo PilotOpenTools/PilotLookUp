@@ -53,5 +53,7 @@ jobs:
         run: |
           dotnet build tests/PilotLookUp.UiPreview -c Release
           if ($LASTEXITCODE -ne 0) { throw 'Сборка снимков окон не удалась' }
-          & tests/PilotLookUp.UiPreview/bin/Release/net48/PilotLookUp.UiPreview.exe shots | Out-Host
-          if ($LASTEXITCODE -ne 0) { throw 'Не все окна удалось открыть и снять' }
+          & tests/PilotLookUp.UiPreview/bin/Release/net48/PilotLookUp.UiPreview.exe shots light | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'Не все окна удалось открыть и снять (светлая тема)' }
+          & tests/PilotLookUp.UiPreview/bin/Release/net48/PilotLookUp.UiPreview.exe shots dark | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'Не все окна удалось открыть и снять (тёмная тема)' }

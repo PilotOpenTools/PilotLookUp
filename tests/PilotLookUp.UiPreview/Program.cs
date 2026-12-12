@@ -30,8 +30,15 @@ namespace PilotLookUp.UiPreview
         private static int Main(string[] args)
         {
             var outDir = args.Length > 0 ? args[0] : "shots";
-            var only = args.Length > 1 ? args[1] : null;
+            var dark = args.Length > 1 && args[1].Equals("dark", StringComparison.OrdinalIgnoreCase);
+            var only = args.Length > 2 ? args[2] : null;
             Directory.CreateDirectory(outDir);
+
+            // Цвета окон Pilot задаёт хост через ColorScheme: акцент Pilot-ICE и светлая (Jedi) или тёмная (Sith) тема.
+            // Без этого тема отдаёт красный акцент по умолчанию.
+            Ascon.Pilot.Theme.ColorScheme.ColorScheme.Initialize(System.Windows.Media.Color.FromRgb(0x6D, 0x43, 0x80),
+                dark ? Ascon.Pilot.Themes.ThemeNames.Sith : Ascon.Pilot.Themes.ThemeNames.Jedi);
+            var suffix = dark ? "-dark" : "";
 
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             var failures = 0;
@@ -57,8 +64,8 @@ namespace PilotLookUp.UiPreview
                     Pump(400);
 
                     var png = Capture(window);
-                    File.WriteAllBytes(Path.Combine(outDir, scenario.Name + ".png"), png);
-                    Print(scenario.Name, png);
+                    File.WriteAllBytes(Path.Combine(outDir, scenario.Name + suffix + ".png"), png);
+                    Print(scenario.Name + suffix, png);
                     if (scenario.CloseAfter)
                         window.Close();
                     else
