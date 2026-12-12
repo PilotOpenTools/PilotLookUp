@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace PilotLookUp.View
@@ -39,6 +40,20 @@ namespace PilotLookUp.View
                     await RunCheckAsync();
             };
             Render(service.Status);
+        }
+
+        // IsCancel работает только у окна, открытого через ShowDialog; это окно открывается через Show, поэтому закрываем сами.
+        // Посреди установки Closing отменяет закрытие.
+        private void CloseClick(object sender, RoutedEventArgs e) => Close();
+
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            base.OnPreviewKeyDown(e);
+            if (e.Key == Key.Escape && !e.Handled)
+            {
+                e.Handled = true;
+                Close();
+            }
         }
 
         private void OnStatusChanged(UpdateStatus status) =>

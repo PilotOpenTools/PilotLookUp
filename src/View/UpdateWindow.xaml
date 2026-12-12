@@ -37,7 +37,7 @@
                 <Button x:Name="CheckButton" Content="Проверить" MinWidth="90" Margin="0,0,8,0" Click="CheckClick" />
                 <Button x:Name="SkipButton" Content="Пропустить версию" Padding="10,3" Margin="0,0,8,0" Click="SkipClick" />
                 <Button x:Name="InstallButton" Content="Обновить" MinWidth="90" Margin="0,0,8,0" IsDefault="True" Click="InstallClick" />
-                <Button x:Name="CloseButton" Content="Закрыть" MinWidth="90" IsCancel="True" />
+                <Button x:Name="CloseButton" Content="Закрыть" MinWidth="90" Click="CloseClick" />
             </StackPanel>
         </DockPanel>
     </Grid>

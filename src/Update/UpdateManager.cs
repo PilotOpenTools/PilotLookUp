@@ -15,7 +15,7 @@ namespace PilotLookUp.Update
     /// <summary>Что нужно меню и окну настроек от обновления.</summary>
     internal interface IUpdateUi
     {
-        /// <summary>Заголовок пункта меню: «Обновления…» или «Обновление: вышла 2.9.0…».</summary>
+        /// <summary>Заголовок пункта меню.</summary>
         string MenuHeader { get; }
 
         void ShowWindow();
@@ -46,16 +46,9 @@ namespace PilotLookUp.Update
 
         public UpdateService Service => _service;
 
-        public string MenuHeader
-        {
-            get
-            {
-                var status = _service.Status;
-                if (status.CanInstall && status.Latest != null)
-                    return $"Обновление: вышла {ModuleVersion.Display(status.Latest.Version)}…";
-                return status.State == UpdateState.RestartRequired ? "Обновление: перезапустите Pilot…" : "Обновления…";
-            }
-        }
+        // Главное меню Pilot строит один раз при запуске клиента, когда проверка ещё не началась, поэтому заголовок постоянный;
+        // о новой версии говорит окно, которое открывается само.
+        public string MenuHeader => "Обновления…";
 
         public static UpdateManager Create(IObjectsRepository repository, IObjectModifier modifier, IPilotServiceProvider services)
         {
