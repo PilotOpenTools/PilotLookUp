@@ -80,7 +80,7 @@ namespace PilotLookUp.Update
                 var http = CreateHttpClient(running);
                 var releases = new GitHubReleaseClient(http, Path.Combine(data, "latest-release.xml"), UpdateEnvironment.Repo, UpdateEnvironment.AssetName);
                 var server = install.Kind == InstallKind.Server && modifier != null
-                    ? new PilotServerModules(repository, modifier, ConnectionProbe(services))
+                    ? new PilotServerModules(repository, modifier, ConnectionProbe(services), log)
                     : null;
                 var standalone = install.Kind == InstallKind.Standalone
                     ? new StandaloneInstaller(install.Directory, env.WorkRoot)

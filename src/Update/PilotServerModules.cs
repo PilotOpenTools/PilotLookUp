@@ -36,12 +36,14 @@ namespace PilotLookUp.Update
         private readonly IObjectsRepository _repository;
         private readonly IObjectModifier _modifier;
         private readonly Func<bool?> _isOnline;
+        private readonly IUpdateLog _log;
 
-        public PilotServerModules(IObjectsRepository repository, IObjectModifier modifier, Func<bool?> isOnline)
+        public PilotServerModules(IObjectsRepository repository, IObjectModifier modifier, Func<bool?> isOnline, IUpdateLog log = null)
         {
             _repository = repository;
             _modifier = modifier;
             _isOnline = isOnline;
+            _log = log;
         }
 
         public string CurrentPersonName
@@ -93,6 +95,7 @@ namespace PilotLookUp.Update
             var exact = candidates.Where(c => c.AllFileIds.Contains(runningFileId)).ToList();
             var byName = candidates.Where(c => OwnNames.Any(n => string.Equals(c.Name, n, StringComparison.OrdinalIgnoreCase))).ToList();
             var matches = exact.Count > 0 ? exact : byName;
+            _log?.Info($"Папка расширений: объектов модулей {candidates.Count}; запущен файл {runningFileId}; совпало по Id файла: {exact.Count}, по имени: {byName.Count}.");
             if (matches.Count == 0)
                 return new ServerLookup { Problem = "в папке расширений не найден объект этого модуля" };
             if (matches.Count > 1)
@@ -134,7 +137,10 @@ namespace PilotLookUp.Update
                 module.CanEdit = (access & AccessLevel.Edit) == AccessLevel.Edit;
                 if (!module.CanEdit)
                     module.CannotEditWhy = "у вас нет права на изменение объекта этого модуля";
+                _log?.Info($"Права на объект модуля {raw.Id}: {access}");
             }
+            _log?.Info($"Объект модуля {raw.Id} «{raw.Name}»: версия в базе {(module.DbVersion != null ? ModuleVersion.Display(module.DbVersion) : "не прочитана")}, " +
+                       $"файл {raw.CurrentFileId}, администратор: {person?.IsAdmin}, можно менять: {module.CanEdit}, заморожен: {module.IsFrozen}, в корзине: {module.IsRemoved}.");
             return module;
         });
 
