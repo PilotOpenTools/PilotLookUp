@@ -71,4 +71,4 @@ dotnet test tests/PilotLookUp.Update.Tests
 - сборка Debug тестов копирует `PilotLookUp.Tests.dll` и `PilotLookUp.ext2.dll` в `%USERPROFILE%\AppData\Local\ASCON\Pilot-BIM\Development\PilotTestHost\Tests` и в такую же папку Pilot-ICE Enterprise;
 - запуск тестов выполняется средствами PilotTestHost в клиенте, в CI они не гоняются.
 
-Работа обновления в самом клиенте (запись в объект модуля на сервере, замена файлов в `Development`) этими тестами пока не покрыта: см. раздел «Что пока не проверено на живом клиенте» в [updating.md](updating.md).
+Работа обновления в самом клиенте (запись в объект модуля на сервере, замена файлов в `Development`) этими тестами не покрыта: что проверено руками и что ещё нет, написано в разделе «Проверка на живом клиенте» в [updating.md](updating.md).
