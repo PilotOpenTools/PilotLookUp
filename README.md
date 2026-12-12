@@ -9,6 +9,10 @@
 
 ***Для загрузки на сервер:*** "СЕРВИС>Модули расширения>Создать...>Расширение" в появившемся окне выберите PilotLookUp.zip и нажмите открыть.
 
+# Обновление
+
+PilotLookUp сам проверяет [релизы на GitHub](https://github.com/PilotOpenTools/PilotLookUp/releases) и предлагает установить новую версию: пункт меню PilotLookUp «Обновления…» (также кнопка в настройках). Если модуль загружен на сервер Pilot, обновить его может администратор или пользователь с правом на изменение объекта модуля; перед загрузкой проверяется, не обновили ли его в базе уже до вас. Подробности, отключение и подводные камни: [docs/updating.md](docs/updating.md).
+
 # Скриншоты
 ![image](https://github.com/user-attachments/assets/edc6cb01-b136-401b-9733-db179652a8d6)
 
@@ -27,7 +31,7 @@
 
 Перед отправкой issue или pull request ознакомьтесь с [руководством по участию](https://github.com/PilotOpenTools/.github/blob/main/CONTRIBUTING.md) и [Кодексом поведения](https://github.com/PilotOpenTools/.github/blob/main/CODE_OF_CONDUCT.md).
 
-Сборка и отладка: [docs/development.md](docs/development.md). Выпуск релиза: [docs/releasing.md](docs/releasing.md).
+Сборка и отладка: [docs/development.md](docs/development.md). Выпуск релиза: [docs/releasing.md](docs/releasing.md). Обновление из релизов: [docs/updating.md](docs/updating.md).
 
 
 ### Сервер и права пользователя

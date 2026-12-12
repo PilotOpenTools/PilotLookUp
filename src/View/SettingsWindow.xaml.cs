@@ -1,4 +1,5 @@
 using PilotLookUp.Model.Services;
+using PilotLookUp.Update;
 using System;
 using System.Linq;
 using System.Windows;
@@ -7,12 +8,22 @@ namespace PilotLookUp.View
 {
     public partial class SettingsWindow : Window
     {
-        public SettingsWindow()
+        private readonly IUpdateUi _updates;
+
+        public SettingsWindow() : this(null)
+        {
+        }
+
+        internal SettingsWindow(IUpdateUi updates)
         {
             InitializeComponent();
+            _updates = updates;
+            UpdatesButton.Visibility = updates == null ? Visibility.Collapsed : Visibility.Visible;
             Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
             ShowServer.IsChecked = DisplaySettings.ShowServerName;
         }
+
+        private void UpdatesClick(object sender, RoutedEventArgs e) => _updates?.ShowWindow();
 
         private void SaveClick(object sender, RoutedEventArgs e)
         {

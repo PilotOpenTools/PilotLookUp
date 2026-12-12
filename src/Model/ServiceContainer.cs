@@ -4,6 +4,7 @@ using Ascon.Pilot.SDK;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Model.Factories;
 using PilotLookUp.Model.Services;
+using PilotLookUp.Update;
 using SimpleInjector;
 using System;
 using Container = SimpleInjector.Container;
@@ -22,6 +23,19 @@ namespace PilotLookUp.Model
             IModelManager modelManager = null,
             IModelStorageProvider modelStorageProvider = null,
             IClientInfo clientInfo = null)
+            => CreateContainer(objectsRepository, tabServiceProvider, pilotDialogService, fileProvider, searchService,
+                modelManager, modelStorageProvider, clientInfo, null);
+
+        // Тот же граф с обновлением модуля: тип внутренний, поэтому отдельная перегрузка, а публичная осталась прежней
+        internal Container CreateContainer(IObjectsRepository objectsRepository,
+            ITabServiceProvider tabServiceProvider,
+            IPilotDialogService pilotDialogService,
+            IFileProvider fileProvider,
+            ISearchService searchService,
+            IModelManager modelManager,
+            IModelStorageProvider modelStorageProvider,
+            IClientInfo clientInfo,
+            UpdateManager updateManager)
         {
             _container = new Container();
 
@@ -31,6 +45,7 @@ namespace PilotLookUp.Model
             _container.RegisterInstance(fileProvider);
 
             _container.RegisterInstance(new ServerIdentity(clientInfo));
+            _container.RegisterInstance<IUpdateUi>(updateManager ?? UpdateManager.CreateDisabled("обновление не подключено"));
 
             RegisterServices(_container);
             RegisterFactories(_container);
@@ -62,7 +77,13 @@ namespace PilotLookUp.Model
             container.Register<ITreeItemService, TreeItemService>(Lifestyle.Singleton);
             container.Register<IFileService, FileService>(Lifestyle.Singleton);
             container.Register<IClientEventService, ClientEventService>(Lifestyle.Singleton);
-            container.Register<IMenuCommandHandler, MenuCommandHandler>(Lifestyle.Singleton);
+            container.Register<IMenuCommandHandler>(() => new MenuCommandHandler(
+                container.GetInstance<IViewFactory>(),
+                container.GetInstance<ISelectedService>(),
+                container.GetInstance<IClientEventService>())
+            {
+                Updates = container.GetInstance<IUpdateUi>(),
+            }, Lifestyle.Singleton);
         }
 
         private void RegisterFactories(Container container)

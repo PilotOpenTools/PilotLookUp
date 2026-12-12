@@ -3,7 +3,8 @@
 #   2. git tag -a 2.8.1.0 -m "- что изменилось"   (текст тега станет описанием релиза;
 #      у легковесного тега берется сообщение коммита)
 #   3. git push origin 2.8.1.0
-# Тесты здесь не гоняются: им нужен живой клиент Pilot (PilotTestHost).
+# Тесты tests/PilotLookUp.Tests здесь не гоняются: им нужен живой клиент Pilot (PilotTestHost). Тесты обновления гоняются,
+# и архив релиза проверяется правилами, по которым PilotLookUp принимает файл при обновлении.
 name: Release
 
 on:
@@ -48,6 +49,14 @@ jobs:
           $entries
           if ('PilotLookUp.ext2.dll' -notin $entries) { throw 'В корне архива нет PilotLookUp.ext2.dll' }
           if ($entries -like '*.pdb') { throw 'В архив попали .pdb' }
+
+      # Тот же разбор архива, что делает обновление у пользователей: не тот продукт, версия не равна тегу, .pdb, небезопасные
+      # имена записей - релиз не публикуется (иначе у всех обновление отказалось бы его ставить)
+      - name: Тесты обновления и проверка архива теми же правилами
+        env:
+          PILOTLOOKUP_RELEASE_ZIP: ${{ github.workspace }}\bin\Release\PilotLookUp.zip
+          PILOTLOOKUP_RELEASE_VERSION: ${{ github.ref_name }}
+        run: dotnet test tests/PilotLookUp.Update.Tests -c Release
 
       # checkout кладет тег как легковесный (на коммит) - без этого --notes-from-tag
       # берет сообщение коммита вместо текста аннотированного тега

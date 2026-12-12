@@ -6,6 +6,7 @@ using Ascon.Pilot.SDK.Menu;
 using Ascon.Pilot.SDK.Toolbar;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Model;
+using PilotLookUp.Update;
 using PilotLookUp.Utils;
 using System;
 using System.ComponentModel.Composition;
@@ -67,7 +68,9 @@ namespace PilotLookUp
             // Поисковый сервис клиент экспортирует через MEF (не через IPilotServiceProvider);
             // AllowDefault: без него плагин загрузится, расширенный поиск скроется
             [Import(AllowDefault = true)] ISearchService searchService,
-            [Import(AllowDefault = true)] IClientInfo clientInfo)
+            [Import(AllowDefault = true)] IClientInfo clientInfo,
+            // Для обновления модуля на сервере (новый снимок файлов объекта-расширения); без него обновление только проверяет
+            [Import(AllowDefault = true)] IObjectModifier objectModifier)
         {
             AppDomain.CurrentDomain.AssemblyResolve += Resolver.ResolveAssembly;
             _clientInfo = clientInfo;
@@ -77,6 +80,9 @@ namespace PilotLookUp
             var modelManager = serviceProvider.GetServices<IModelManager>().FirstOrDefault();
             var modelStorageProvider = serviceProvider.GetServices<IModelStorageProvider>().FirstOrDefault();
 
+            // Обновление из релизов GitHub: проверка идёт в фоне через 45 секунд после старта, ставится только по кнопке
+            var updates = UpdateManager.Create(objectsRepository, objectModifier, serviceProvider);
+
             var container = new ServiceContainer()
                 .CreateContainer(objectsRepository,
                     tabServiceProvider,
@@ -85,7 +91,8 @@ namespace PilotLookUp
                     searchService,
                     modelManager,
                     modelStorageProvider,
-                    clientInfo);
+                    clientInfo,
+                    updates);
 
             _menuHandler = container.GetInstance<IMenuCommandHandler>();
             _viewFactory = container.GetInstance<IViewFactory>();
@@ -93,6 +100,8 @@ namespace PilotLookUp
 
             serviceProvider.Register<IMenu<ModelContext>>(
                 new ModelContextButton(BuildModelContextMenu, _menuHandler.ItemClick));
+
+            updates.Start();
         }
 
         // Контекстное меню: обновить выделение и добавить пункт LookSelected
