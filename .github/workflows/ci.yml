@@ -1,4 +1,5 @@
-# Проверочная сборка Release без публикации. Тесты не гоняются: им нужен живой клиент Pilot (PilotTestHost).
+# Проверочная сборка Release без публикации. Тесты tests/PilotLookUp.Tests не гоняются: им нужен живой клиент Pilot (PilotTestHost).
+# Тесты обновления (tests/PilotLookUp.Update.Tests) от Pilot не зависят и гоняются здесь.
 name: CI
 
 on:
@@ -37,3 +38,10 @@ jobs:
           $entries
           if ('PilotLookUp.ext2.dll' -notin $entries) { throw 'В корне архива нет PilotLookUp.ext2.dll' }
           if ($entries -like '*.pdb') { throw 'В архив попали .pdb' }
+
+      # Тесты обновления из релизов GitHub. Заодно настоящий архив проверяется теми же правилами, по которым обновление
+      # принимает файл релиза: иначе релиз, который PilotLookUp у себя же отказывается ставить, ушёл бы незамеченным.
+      - name: Тесты обновления
+        env:
+          PILOTLOOKUP_RELEASE_ZIP: ${{ github.workspace }}\bin\Release\PilotLookUp.zip
+        run: dotnet test tests/PilotLookUp.Update.Tests -c Release
