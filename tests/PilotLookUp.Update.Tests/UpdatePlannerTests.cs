@@ -56,7 +56,7 @@ namespace PilotLookUp.Update.Tests
         [Fact]
         public void Newer_dev_build_than_release_is_not_downgraded()
         {
-            // csproj сейчас 2.8.1.6, последний релиз 2.8.1.0
+            // запущена сборка 2.8.1.6 (так выглядела разработка до релиза 2.9.0.0), последний релиз 2.8.1.0
             var status = Plan(Input(Standalone, running: new Version(2, 8, 1, 6), release: Release("2.8.1.0")));
             Assert.Equal(UpdateState.UpToDate, status.State);
             Assert.Contains("новее", status.Message);
