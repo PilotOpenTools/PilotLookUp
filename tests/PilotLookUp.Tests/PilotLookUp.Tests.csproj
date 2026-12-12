@@ -4,12 +4,13 @@
 		<TargetFramework>net48</TargetFramework>
 		<UseWPF>true</UseWPF>
 		<LangVersion>10.0</LangVersion>
+		<PilotSdkVersion Condition="'$(PilotSdkVersion)' == ''">26.15.0</PilotSdkVersion>
 		<AssemblyName>PilotLookUp.Tests</AssemblyName>
 		<RootNamespace>PilotLookUp.Tests</RootNamespace>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Ascon.Pilot.SDK" Version="26.15.0" />
+		<PackageReference Include="Ascon.Pilot.SDK" Version="$(PilotSdkVersion)" />
 	</ItemGroup>
 
 	<ItemGroup>

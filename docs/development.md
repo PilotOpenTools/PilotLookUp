@@ -4,7 +4,7 @@
 
 - Windows: проект собирается под `net48` с WPF (`UseWPF`).
 - .NET SDK 10.0.x: такая версия стоит в [CI](../.github/workflows/ci.yml) и в [release.yml](../.github/workflows/release.yml). Язык C# 10 (`LangVersion`).
-- NuGet-пакеты подтягиваются при сборке: `Ascon.Pilot.SDK` и `Ascon.Pilot.Bim.SDK` 26.15.0, `SimpleInjector`, `Svg`, `Microsoft.Xaml.Behaviors.Wpf`, `System.Composition`, `Microsoft.CSharp`.
+- NuGet-пакеты подтягиваются при сборке: `Ascon.Pilot.SDK` и `Ascon.Pilot.Bim.SDK` 26.15.0 по умолчанию, `SimpleInjector`, `Svg`, `Microsoft.Xaml.Behaviors.Wpf`, `System.Composition`, `Microsoft.CSharp`.
 - Для отладки: установленный клиент Pilot-BIM или Pilot-ICE Enterprise.
 
 ## Структура
@@ -25,6 +25,12 @@
 
 ```
 dotnet build src/PilotLookUp.csproj -c Release
+```
+
+Для клиента с другой версией SDK укажите версию обоих пакетов при сборке, например для Pilot 26.13:
+
+```powershell
+dotnet build src/PilotLookUp.csproj -c Release -p:PilotSdkVersion=26.13.0
 ```
 
 Результат: `bin/Release/net48/PilotLookUp.ext2.dll` с зависимостями и архив `bin/Release/PilotLookUp.zip` (создает таргет `CreateZip`, подробнее в [releasing.md](releasing.md)). Сборка выдает предупреждения об устаревших API SDK (`ISignature`, `IAttribute.Configuration`, `TaskFields`), ошибок нет.

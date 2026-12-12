@@ -20,7 +20,8 @@ namespace PilotLookUp.Model
             IFileProvider fileProvider,
             ISearchService searchService = null,
             IModelManager modelManager = null,
-            IModelStorageProvider modelStorageProvider = null)
+            IModelStorageProvider modelStorageProvider = null,
+            IClientInfo clientInfo = null)
         {
             _container = new Container();
 
@@ -28,6 +29,8 @@ namespace PilotLookUp.Model
             _container.RegisterInstance(tabServiceProvider);
             _container.RegisterInstance(pilotDialogService);
             _container.RegisterInstance(fileProvider);
+
+            _container.RegisterInstance(new ServerIdentity(clientInfo));
 
             RegisterServices(_container);
             RegisterFactories(_container);

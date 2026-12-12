@@ -1,6 +1,7 @@
 ﻿using Ascon.Pilot.SDK;
 using PilotLookUp.Core;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using IDataObject = Ascon.Pilot.SDK.IDataObject;
 
@@ -23,6 +24,9 @@ namespace PilotLookUp.Core
             _changesetId = changesetId;
             _tcs = new TaskCompletionSource<IDataObject>();
             _subscription = _repository.SubscribeObjects(new[] { id }).Subscribe(this);
+            // Some repositories deliver a cached value synchronously from Subscribe.
+            if (_tcs.Task.IsCompleted)
+                DisposeSubscription();
 
             return _tcs.Task;
         }
@@ -42,7 +46,7 @@ namespace PilotLookUp.Core
             }
 
             // Таймаут: снимаем подписку, иначе она живет до конца сессии
-            _subscription?.Dispose();
+            DisposeSubscription();
             _tcs.TrySetResult(null);
             return null;
         }
@@ -53,26 +57,28 @@ namespace PilotLookUp.Core
             if (value.State == DataState.NonExistent)
             {
                 _tcs.TrySetResult(null);
-                _subscription?.Dispose();
+                DisposeSubscription();
                 return;
             }
 
             if (value.State != DataState.Loaded)
                 return;
 
-            if (value.LastChange() < _changesetId)
+            if (_changesetId != 0 && value.LastChange() < _changesetId)
                 return;
 
             _tcs.TrySetResult(value);
-            _subscription.Dispose();
+            DisposeSubscription();
         }
 
         public void OnError(Exception error) 
         {
             _tcs?.TrySetException(error);
-            _subscription?.Dispose();
+            DisposeSubscription();
         }
 
         public void OnCompleted() { }
+
+        private void DisposeSubscription() => Interlocked.Exchange(ref _subscription, null)?.Dispose();
     }
 }

@@ -1,4 +1,4 @@
-﻿using PilotLookUp.Commands;
+using PilotLookUp.Commands;
 using PilotLookUp.Enums;
 using PilotLookUp.Interfaces;
 using PilotLookUp.Objects;
@@ -117,6 +117,7 @@ namespace PilotLookUp.ViewModel
                     else
                         Info = null;
                     OnPropertyChanged();
+                    CommandManager.InvalidateRequerySuggested();
                 }
             }
         }
@@ -226,6 +227,18 @@ namespace PilotLookUp.ViewModel
                 MessageBox.Show(e.Message);
             }
         }
+
+        private ICommand _showUserAccessCommand;
+        public ICommand ShowUserAccessCommand => _showUserAccessCommand ??= new RelayCommand<object>(
+            _ =>
+            {
+                if (DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject selected)
+                {
+                    try { _viewFactory.ShowUserAccess(selected); }
+                    catch (Exception ex) { MessageBox.Show(ex.Message, "Права на объект"); }
+                }
+            },
+            _ => DataObjectSelected?.PilotObjectHelper?.LookUpObject is Ascon.Pilot.SDK.IDataObject);
 
         private ICommand _copyCommand;
         public ICommand CopyCommand => _copyCommand ??= new RelayCommand<string>(CopyToClipboard);
