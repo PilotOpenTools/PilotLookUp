@@ -30,16 +30,19 @@ namespace PilotLookUp.Update
         public static bool IsWritable(string directory, out string problem)
         {
             problem = null;
+            var probe = Path.Combine(directory, ".plu-write-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var probe = Path.Combine(directory, ".plu-write-" + Guid.NewGuid().ToString("N"));
                 File.WriteAllBytes(probe, new byte[0]);
                 File.Delete(probe);
                 return true;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                problem = ex.Message;
+                // Текст исключения содержит полный путь и имя временного файла, а путь сообщение и так назовёт само.
+                problem = ex is UnauthorizedAccessException
+                    ? "доступ запрещён"
+                    : ex.Message.Replace(probe, "проверочный файл").Replace(directory, "папку").Trim();
                 return false;
             }
         }

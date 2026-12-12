@@ -245,7 +245,7 @@ namespace PilotLookUp.Update
             {
                 if (!File.Exists(_cachePath))
                     return null;
-                var root = XDocument.Load(_cachePath).Root;
+                var root = XDocument.Parse(FileUtil.ReadAllTextShared(_cachePath)).Root;
                 if (root == null || (string)root.Element("Repo") != _repo)
                     return null;
                 return new CacheEntry

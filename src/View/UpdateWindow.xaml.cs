@@ -89,13 +89,13 @@ namespace PilotLookUp.View
                 case InstallKind.Server:
                     return "Установлен как модуль на сервере Pilot: клиент скачивает его при запуске. Обновление загружается на сервер и действует для всех, кому модуль назначен.";
                 case InstallKind.Standalone:
-                    return "Установлен в папке пользователя: " + install.Directory;
+                    return "Установлен в папке пользователя: " + FileUtil.WithDiskCase(install.Directory);
                 case InstallKind.Link:
-                    return "Папка модуля - ссылка (PilotLauncher): " + install.Directory;
+                    return "Папка модуля - ссылка (PilotLauncher): " + FileUtil.WithDiskCase(install.Directory);
                 case InstallKind.DebugBuild:
-                    return "Отладочная сборка: " + install.Directory;
+                    return "Отладочная сборка: " + FileUtil.WithDiskCase(install.Directory);
                 default:
-                    return install?.Directory != null ? "Путь модуля: " + install.Directory : "";
+                    return install?.Directory != null ? "Путь модуля: " + FileUtil.WithDiskCase(install.Directory) : "";
             }
         }
 

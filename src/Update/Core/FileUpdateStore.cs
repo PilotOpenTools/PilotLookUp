@@ -66,7 +66,7 @@ namespace PilotLookUp.Update
             {
                 if (_path == null || !File.Exists(_path))
                     return;
-                var root = XDocument.Load(_path).Root;
+                var root = XDocument.Parse(FileUtil.ReadAllTextShared(_path)).Root;
                 if (root == null)
                     return;
                 _autoCheck = (bool?)root.Element("AutoCheck") ?? true;
