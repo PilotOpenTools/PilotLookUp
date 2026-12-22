@@ -41,10 +41,32 @@ jobs:
 
       # Тесты обновления из релизов GitHub. Заодно настоящий архив проверяется теми же правилами, по которым обновление
       # принимает файл релиза: иначе релиз, который PilotLookUp у себя же отказывается ставить, ушёл бы незамеченным.
+      # Покрытие собирается с тестовой сборки: исходники src/Update/Core подключены в неё ссылками (см. coverlet.runsettings).
       - name: Тесты обновления
         env:
           PILOTLOOKUP_RELEASE_ZIP: ${{ github.workspace }}\bin\Release\PilotLookUp.zip
-        run: dotnet test tests/PilotLookUp.Update.Tests -c Release
+        run: dotnet test tests/PilotLookUp.Update.Tests -c Release --settings tests/PilotLookUp.Update.Tests/coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory coverage
+
+      - name: Отчёт о покрытии
+        shell: pwsh
+        run: |
+          dotnet tool install dotnet-reportgenerator-globaltool --tool-path "$env:RUNNER_TEMP/reportgenerator" --version 5.6.3
+          if ($LASTEXITCODE -ne 0) { throw 'Не удалось установить ReportGenerator' }
+          & "$env:RUNNER_TEMP/reportgenerator/reportgenerator.exe" "-reports:coverage/**/coverage.cobertura.xml" "-targetdir:coverage-report" "-reporttypes:Html;TextSummary;Cobertura"
+          if ($LASTEXITCODE -ne 0) { throw 'Не удалось построить отчёт о покрытии' }
+          $summary = Get-Content coverage-report/Summary.txt -Raw
+          if ([string]::IsNullOrWhiteSpace($summary) -or $summary -notmatch 'Line coverage: [1-9]') {
+            throw "Отчёт о покрытии пуст:`n$summary"
+          }
+          $summary | Out-Host
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @('## Покрытие тестов обновления', '```', $summary, '```')
+
+      - name: Публикация отчёта о покрытии
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage-report/
+          if-no-files-found: error
 
       # Окна создаются с поддельными службами и снимаются в PNG: заодно это проверка, что они вообще открываются без клиента.
       # Снимки печатаются в журнал (base64) между строками ##PNG-BEGIN и ##PNG-END и лежат в папке shots.
