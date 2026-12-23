@@ -192,14 +192,39 @@ namespace PilotOpenTools.Menu
                 try
                 {
                     menu.AddSeparator(index);
-                    index++;
+                    // Не index++: в некоторых меню клиент разделитель молча не ставит (список запросов на подпись, Pilot-BIM 26.23),
+                    // тогда позиция после него лежит за концом меню. Разделитель ставится в конец, поэтому место пункта - новый конец.
+                    index = menu.Count;
                 }
                 catch (Exception)
                 {
                 }
             }
-            Decorate(menu.AddItem(name, index).WithHeader(header), icon);
+            var item = InsertContextItem(menu, name, index, names.Count);
+            if (item == null)
+                return false;
+            Decorate(item.WithHeader(header), icon);
             return true;
+        }
+
+        /// <summary>
+        /// Вставить пункт, даже если <c>Count</c> клиента больше настоящего числа пунктов: при выходе за границы пробуются число имён и начало меню.
+        /// null, если пункт не принят ни на одно место: меню клиента важнее нашего пункта, исключение из <c>Build</c> его не даёт открыть.
+        /// </summary>
+        private static IMenuItemBuilder InsertContextItem(IMenuBuilder menu, string name, int index, int namesCount)
+        {
+            foreach (var place in new[] { index, Math.Min(index, namesCount), 0 }.Distinct())
+            {
+                try
+                {
+                    return menu.AddItem(name, place);
+                }
+                catch (Exception e)
+                {
+                    TraceLine("context " + name + " index=" + place + " failed: " + e.GetType().Name);
+                }
+            }
+            return null;
         }
 
         private static List<string> SnapshotNames(IMenuBuilder menu, out int count)
@@ -226,14 +251,18 @@ namespace PilotOpenTools.Menu
 
         private static void Trace(string name, List<string> names, int count, bool aligned, int index, bool separator)
         {
+            TraceLine("context " + name + " count=" + count + " names=" + names.Count
+                + " aligned=" + aligned + " index=" + index + " separator=" + separator + " [" + string.Join("|", names.Select(n => n ?? "<null>")) + "]");
+        }
+
+        private static void TraceLine(string text)
+        {
             try
             {
                 var path = Environment.GetEnvironmentVariable(TraceVariable);
                 if (string.IsNullOrEmpty(path))
                     return;
-                var line = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " context " + name + " count=" + count + " names=" + names.Count
-                    + " aligned=" + aligned + " index=" + index + " separator=" + separator + " [" + string.Join("|", names.Select(n => n ?? "<null>")) + "]" + Environment.NewLine;
-                File.AppendAllText(path, line);
+                File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " " + text + Environment.NewLine);
             }
             catch (Exception)
             {
